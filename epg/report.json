@@ -1,16 +1,16 @@
 {
-  "generated_utc": "2026-12-04T04:33:52.095988+00:00",
+  "generated_utc": "2026-12-05T12:15:50.079098+00:00",
   "playlist_entries": 1039,
-  "matched_entries": 727,
-  "unmatched_entries": 312,
-  "unmatched_missing_tvg_id": 177,
+  "matched_entries": 715,
+  "unmatched_entries": 324,
+  "unmatched_missing_tvg_id": 189,
   "unmatched_with_tvg_id": 135,
-  "matched_missing_tvg_id": 154,
+  "matched_missing_tvg_id": 142,
   "ambiguous_entries": 0,
-  "programmes": 22546,
-  "overlap_skipped": 5000,
+  "programmes": 20143,
+  "overlap_skipped": 4348,
   "usable_playlist_entries": 583,
-  "epg_bytes": 8832983,
+  "epg_bytes": 7386906,
   "sources": [
     {
       "url": "https://raw.githubusercontent.com/trology85/iptv-epg-turkey/main/epg/turksat_epg.xml.gz",
@@ -20,22 +20,22 @@
     {
       "url": "https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz",
       "status": "ok",
-      "programmes": 15199
+      "programmes": 15038
     },
     {
       "url": "https://epgshare01.online/epgshare01/epg_ripper_TR3.xml.gz",
       "status": "ok",
-      "programmes": 32311
+      "programmes": 32247
     },
     {
       "url": "https://www.open-epg.com/files/turkey1.xml.gz",
-      "status": "ok",
-      "programmes": 8492
+      "status": "error",
+      "reason": "HTTP Error 404: Not Found"
     },
     {
       "url": "https://www.open-epg.com/files/turkey2.xml.gz",
-      "status": "ok",
-      "programmes": 6696
+      "status": "error",
+      "reason": "HTTP Error 404: Not Found"
     }
   ],
   "unmatched": [
@@ -43,6 +43,11 @@
       "id": "",
       "name": "SHOW MAX",
       "display": "SHOW MAX"
+    },
+    {
+      "id": "",
+      "name": "EURO D",
+      "display": "EURO D 720P HD"
     },
     {
       "id": "",
@@ -78,6 +83,11 @@
       "id": "",
       "name": "SHOW MAX",
       "display": "SHOW MAX"
+    },
+    {
+      "id": "",
+      "name": "EURO D",
+      "display": "EURO D 720P HD"
     },
     {
       "id": "",
@@ -168,6 +178,11 @@
       "id": "MTurkTV.tr@SD",
       "name": "MTÜRK TV 1080P",
       "display": "MTÜRK TV 1080P"
+    },
+    {
+      "id": "",
+      "name": "STİNGRAY NATURESCAPE",
+      "display": "STINGRAY NATURESCAPE 1080P FHD"
     },
     {
       "id": "",
@@ -591,6 +606,21 @@
     },
     {
       "id": "",
+      "name": "EURO D 1",
+      "display": "EURO D 1 720P HD"
+    },
+    {
+      "id": "",
+      "name": "EURO D 2",
+      "display": "EURO D 2 720P HD"
+    },
+    {
+      "id": "",
+      "name": "EURO D 3",
+      "display": "EURO D 3 540P SD"
+    },
+    {
+      "id": "",
       "name": "MECLİS TV",
       "display": "MECLİS TV"
     },
@@ -771,6 +801,11 @@
     },
     {
       "id": "",
+      "name": "EURO D",
+      "display": "EURO D 720P HD"
+    },
+    {
+      "id": "",
       "name": "İLKE TV",
       "display": "İLKE TV 1080P FHD"
     },
@@ -838,6 +873,11 @@
       "id": "MTurkTV.tr@SD",
       "name": "MTÜRK TV 1080P",
       "display": "MTÜRK TV 1080P"
+    },
+    {
+      "id": "",
+      "name": "STİNGRAY NATURESCAPE",
+      "display": "STINGRAY NATURESCAPE 1080P FHD"
     },
     {
       "id": "",
@@ -1283,6 +1323,21 @@
       "id": "cphtdpl9j70cn3a",
       "name": "360 2",
       "display": "360 2 720P HD"
+    },
+    {
+      "id": "",
+      "name": "EURO D 1",
+      "display": "EURO D 1 720P HD"
+    },
+    {
+      "id": "",
+      "name": "EURO D 2",
+      "display": "EURO D 2 720P HD"
+    },
+    {
+      "id": "",
+      "name": "EURO D 3",
+      "display": "EURO D 3 540P SD"
     },
     {
       "id": "",
@@ -1463,6 +1518,11 @@
       "id": "",
       "name": "KANAL S",
       "display": "KANAL S 1080P FHD"
+    },
+    {
+      "id": "",
+      "name": "STİNGRAY NATURESCAPE",
+      "display": "STINGRAY NATURESCAPE 1080P FHD"
     },
     {
       "id": "",
