@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-12-07T18:35:28.475662+00:00",
+  "checked_utc": "2026-12-08T18:03:25.940983+00:00",
   "results": [
     {
       "channel": "12tv (1080p)",
@@ -12814,6 +12814,19 @@
       "conversion": "png_ready",
       "png_file": "madsc_kesif/candidate_pngs/19f5bf9ff458a7dadfbb139b.png",
       "png_sha256": "64a666728d58582b681a7609a4638952577c603decf38dd8886b353ef47c7b65"
+    },
+    {
+      "channel": "Agro TV (Turkiye) (1080p)",
+      "stream_sha256": "14f28e9655c8661aa6fc201c3a1ecc9d81553ae0e641359b385452181032cadd",
+      "channel_id": "AgroTV.tr@SD",
+      "source": "iptv-org-TURKIYE",
+      "source_logo": "https://i.imgur.com/ls9NLa4.png",
+      "visual_match": "NOT_VERIFIED",
+      "playlist_approved": false,
+      "status": "PNG_READY_REVIEW_PENDING",
+      "conversion": "png_ready",
+      "png_file": "madsc_kesif/candidate_pngs/f040c5696afb5a715a5e1031.png",
+      "png_sha256": "cb31f687a1a53057628888a65cfaf70be4051ce756682308a5b94456d6fa5738"
     }
   ],
   "limits": "PNG preparation only; visual identity and IBO approval required. No playlist edits."

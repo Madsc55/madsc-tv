@@ -1,26 +1,28 @@
 {
-  "checked_utc": "2026-12-07T18:35:28.956959+00:00",
+  "checked_utc": "2026-12-08T18:03:54.612166+00:00",
   "stages": {
     "yedek": {
-      "historical_entries": 12226,
+      "historical_entries": 12227,
       "restore_tested": false,
       "independent_offsite_copy_verified": false,
       "status": "KANIT_EKSIK"
     },
     "arsiv": {
-      "archived_urls": 12206,
+      "archived_urls": 12207,
       "duplicate_exact_urls": 0,
-      "historical_entries": 12226,
+      "historical_entries": 12227,
       "status": "KAYIT_KONTROL_EDILDI"
     },
     "kesif": {
-      "candidates": 0,
+      "candidates": 1,
       "alternatives": 0,
-      "candidate_technical_status": {},
+      "candidate_technical_status": {
+        "FARKLI_SAATTE_TEKRAR_TEST_BEKLIYOR": 1
+      },
       "status": "RAPORLANDI_CIHAZ_ONAYSIZ"
     },
     "aday_logo_ve_tekrar": {
-      "prepared_logo_results": 1093,
+      "prepared_logo_results": 1094,
       "visual_identity_confirmed": false,
       "main_playlist_logos_preserved": true,
       "status": "ADAY_KANITI_AYRI"

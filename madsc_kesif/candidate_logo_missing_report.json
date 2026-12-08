@@ -1,7 +1,20 @@
 {
-  "total_candidates": 0,
-  "category_counts": {},
-  "candidates": [],
+  "total_candidates": 1,
+  "category_counts": {
+    "PNG_HAZIR_KIMLIK_ONAYI_BEKLIYOR": 1
+  },
+  "candidates": [
+    {
+      "channel": "Agro TV (Turkiye) (1080p)",
+      "stream_sha256": "14f28e9655c8661aa6fc201c3a1ecc9d81553ae0e641359b385452181032cadd",
+      "source": "iptv-org-TURKIYE",
+      "category": "PNG_HAZIR_KIMLIK_ONAYI_BEKLIYOR",
+      "preparation_status": "PNG_READY_REVIEW_PENDING",
+      "same_name_source_suggestions": [],
+      "identity_verified": false,
+      "playlist_approved": false
+    }
+  ],
   "main_playlist_modified": false,
   "note": "Same-name logos are suggestions, not proven channel identity. No playlist writes."
 }
