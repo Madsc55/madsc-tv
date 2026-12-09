@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-12-08T18:03:54.612166+00:00",
+  "checked_utc": "2026-12-09T03:14:28.399549+00:00",
   "stages": {
     "yedek": {
       "historical_entries": 12227,
@@ -14,11 +14,9 @@
       "status": "KAYIT_KONTROL_EDILDI"
     },
     "kesif": {
-      "candidates": 1,
+      "candidates": 0,
       "alternatives": 0,
-      "candidate_technical_status": {
-        "FARKLI_SAATTE_TEKRAR_TEST_BEKLIYOR": 1
-      },
+      "candidate_technical_status": {},
       "status": "RAPORLANDI_CIHAZ_ONAYSIZ"
     },
     "aday_logo_ve_tekrar": {
