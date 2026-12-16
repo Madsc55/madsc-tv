@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-12-16T01:55:17.387526+00:00",
+  "checked_utc": "2026-12-16T16:42:26.262687+00:00",
   "results": [
     {
       "channel": "12tv (1080p)",
@@ -12827,6 +12827,36 @@
       "conversion": "png_ready",
       "png_file": "madsc_kesif/candidate_pngs/f040c5696afb5a715a5e1031.png",
       "png_sha256": "cb31f687a1a53057628888a65cfaf70be4051ce756682308a5b94456d6fa5738"
+    },
+    {
+      "channel": "Afroturk TV (1080p)",
+      "stream_sha256": "71bf87e2696d4d663e82d31484517e8611b84f07067a454fb98b1561edc9d337",
+      "channel_id": "AfroturkTV.tr@SD",
+      "source": "iptv-org-TR",
+      "source_logo": "",
+      "visual_match": "NOT_VERIFIED",
+      "playlist_approved": false,
+      "status": "MISSING_SOURCE_LOGO_SEARCH_REQUIRED"
+    },
+    {
+      "channel": "MTürk TV (720p)",
+      "stream_sha256": "b068a6f2a5a4995ad413537627d2cad07f37dd419ebfc23fdb4acc2ed60267bc",
+      "channel_id": "MTurkTV.tr@SD",
+      "source": "iptv-org-TR",
+      "source_logo": "",
+      "visual_match": "NOT_VERIFIED",
+      "playlist_approved": false,
+      "status": "MISSING_SOURCE_LOGO_SEARCH_REQUIRED"
+    },
+    {
+      "channel": "TürkHaber (1080p)",
+      "stream_sha256": "7c645df5483e1b141a5c6ba31986cbd11489a0b4d40f93d6d838ad44c380e26d",
+      "channel_id": "TurkHaberTV.tr@SD",
+      "source": "iptv-org-TR",
+      "source_logo": "",
+      "visual_match": "NOT_VERIFIED",
+      "playlist_approved": false,
+      "status": "MISSING_SOURCE_LOGO_SEARCH_REQUIRED"
     }
   ],
   "limits": "PNG preparation only; visual identity and IBO approval required. No playlist edits."
