@@ -1,40 +1,7 @@
 {
-  "total_candidates": 3,
-  "category_counts": {
-    "LOGO_KAYNAGI_YOK": 3
-  },
-  "candidates": [
-    {
-      "channel": "Afroturk TV (1080p)",
-      "stream_sha256": "71bf87e2696d4d663e82d31484517e8611b84f07067a454fb98b1561edc9d337",
-      "source": "iptv-org-TR",
-      "category": "LOGO_KAYNAGI_YOK",
-      "preparation_status": "MISSING_SOURCE_LOGO_SEARCH_REQUIRED",
-      "same_name_source_suggestions": [],
-      "identity_verified": false,
-      "playlist_approved": false
-    },
-    {
-      "channel": "MTürk TV (720p)",
-      "stream_sha256": "b068a6f2a5a4995ad413537627d2cad07f37dd419ebfc23fdb4acc2ed60267bc",
-      "source": "iptv-org-TR",
-      "category": "LOGO_KAYNAGI_YOK",
-      "preparation_status": "MISSING_SOURCE_LOGO_SEARCH_REQUIRED",
-      "same_name_source_suggestions": [],
-      "identity_verified": false,
-      "playlist_approved": false
-    },
-    {
-      "channel": "TürkHaber (1080p)",
-      "stream_sha256": "7c645df5483e1b141a5c6ba31986cbd11489a0b4d40f93d6d838ad44c380e26d",
-      "source": "iptv-org-TR",
-      "category": "LOGO_KAYNAGI_YOK",
-      "preparation_status": "MISSING_SOURCE_LOGO_SEARCH_REQUIRED",
-      "same_name_source_suggestions": [],
-      "identity_verified": false,
-      "playlist_approved": false
-    }
-  ],
+  "total_candidates": 0,
+  "category_counts": {},
+  "candidates": [],
   "main_playlist_modified": false,
   "note": "Same-name logos are suggestions, not proven channel identity. No playlist writes."
 }
