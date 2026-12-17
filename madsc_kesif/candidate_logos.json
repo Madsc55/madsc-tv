@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-12-16T23:45:37.277424+00:00",
+  "checked_utc": "2026-12-17T12:22:49.204675+00:00",
   "results": [
     {
       "channel": "12tv (1080p)",
@@ -12857,6 +12857,19 @@
       "visual_match": "NOT_VERIFIED",
       "playlist_approved": false,
       "status": "MISSING_SOURCE_LOGO_SEARCH_REQUIRED"
+    },
+    {
+      "channel": "TV 1 (Turkiye) (720p)",
+      "stream_sha256": "709c70ed9348a1e8d3f1db3f63dec01e8a564216d72d05a95d65cd88fdf008af",
+      "channel_id": "TV1.tr@SD",
+      "source": "iptv-org-TURKIYE",
+      "source_logo": "https://i.imgur.com/8CtrYVb.png",
+      "visual_match": "NOT_VERIFIED",
+      "playlist_approved": false,
+      "status": "PNG_READY_REVIEW_PENDING",
+      "conversion": "png_ready",
+      "png_file": "madsc_kesif/candidate_pngs/343151383c1dcde1d53a4317.png",
+      "png_sha256": "7c9d3f4882de71fdfe123660e8a20fa5861d7435afc7b65b7486e68639113937"
     }
   ],
   "limits": "PNG preparation only; visual identity and IBO approval required. No playlist edits."
