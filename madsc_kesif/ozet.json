@@ -1,6 +1,6 @@
 {
   "yeni_bekleyen_sonraki": 0,
-  "zaman": "2026-12-24T13:14:47.618745+00:00",
+  "zaman": "2026-12-24T22:29:28.702385+00:00",
   "ana_liste": 1039,
   "kaynaklar": {
     "iptv-turk-tr-EK-KAYNAK": "https://raw.githubusercontent.com/iptv-turk-tr/iptv/main/list.m3u",
@@ -165,16 +165,16 @@
   "kaynak_hedef_farki": 1,
   "taranan_turkce_kaynak_sayisi": 14,
   "kaynak_guncelligi": {
-    "iptv-turk-tr-EK-KAYNAK": "BILINMIYOR",
-    "iptv-org-TR": "BILINMIYOR",
+    "iptv-turk-tr-EK-KAYNAK": "ESKI",
+    "iptv-org-TR": "SON_7_GUN",
     "iptv-org-TURKIYE": "BILINMIYOR",
     "iptv-org-TURKCE": "BILINMIYOR",
     "iptv-org-AZERBAYCAN": "BILINMIYOR",
-    "omerdenizhan-TR": "BILINMIYOR",
+    "omerdenizhan-TR": "ESKI",
     "ilyswch-TR": "BILINMIYOR",
     "itasli-TR": "BILINMIYOR",
-    "gkhncksn-TR": "BILINMIYOR",
-    "Lunedor-TR": "BILINMIYOR",
+    "gkhncksn-TR": "ESKI",
+    "Lunedor-TR": "ESKI",
     "dearbulut-TR": "BILINMIYOR",
     "dearbulut-TURKCE": "BILINMIYOR",
     "dearbulut-AZERBAYCAN": "BILINMIYOR",
@@ -322,13 +322,17 @@
     "dearbulut-language-ben": "BILINMIYOR",
     "dearbulut-language-vie": "BILINMIYOR"
   },
-  "bulunan": 270,
-  "tekrar": 176,
+  "bulunan": 164,
+  "tekrar": 70,
   "aday": 0,
   "test_edilen": 0,
   "teknik_gecen": 0,
   "alternatif": 0,
   "hatalar": [
+    "omerdenizhan-TR: HTTP Error 503: Backend.max_conn reached",
+    "gkhncksn-TR: HTTP Error 503: Backend.max_conn reached",
+    "iptv-turk-tr-EK-KAYNAK: HTTP Error 503: Backend.max_conn reached",
+    "Lunedor-TR: HTTP Error 503: Backend.max_conn reached",
     "ilyswch-TR: HTTP Error 404: Not Found"
   ],
   "notlar": "Ana liste degismedi. Farkli gun testleri ve Isvec erisimi bu kosuda dogrulanamaz. Kimlik onayi gerekir."
