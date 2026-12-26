@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-12-25T22:29:13.619976+00:00",
+  "checked_utc": "2026-12-26T12:27:02.026372+00:00",
   "results": [
     {
       "channel": "12tv (1080p)",
@@ -12870,6 +12870,19 @@
       "conversion": "png_ready",
       "png_file": "madsc_kesif/candidate_pngs/343151383c1dcde1d53a4317.png",
       "png_sha256": "7c9d3f4882de71fdfe123660e8a20fa5861d7435afc7b65b7486e68639113937"
+    },
+    {
+      "channel": "BabyTV Turkiye (1080p)",
+      "stream_sha256": "ac58617f2992195921532cac7e5a71d975d93b448793a2041ad53f71f9f7fe37",
+      "channel_id": "BabyTV.uk@Turkiye",
+      "source": "iptv-org-TURKIYE",
+      "source_logo": "https://i.imgur.com/4BDJ5FT.png",
+      "visual_match": "NOT_VERIFIED",
+      "playlist_approved": false,
+      "status": "PNG_READY_REVIEW_PENDING",
+      "conversion": "png_ready",
+      "png_file": "madsc_kesif/candidate_pngs/dc1530cf8549ef09beede8e0.png",
+      "png_sha256": "f4bf28cce856c8a23ba5e5361100aa10b04dfb967430e197036a1e59ca35ff63"
     }
   ],
   "limits": "PNG preparation only; visual identity and IBO approval required. No playlist edits."
