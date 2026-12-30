@@ -154,10 +154,20 @@ def inspect(path):
     failure_gate_calls = len(FAILURE_GATE_CALL.findall(s))
     protected = bool(PROTECTED.search(s))
     risky_triggers = any(x in triggers for x in ("pull_request_target", "workflow_run"))
-    if pushes and (gates < pushes or pushes_without_prior_gate):
-        tier = "CRITICAL_UNGATED_PUSH"
-    elif read_only_audit_exemption:
+    # Exempt only the reviewed literal audit text, never executable push commands.
+    audit_literal_lines = {
+        "test-32-unapproved-write-regression.yml": 'report["violations"].append({"workflow":filename,"reason":"git push to backup path without GitHub environment approval gate"})',
+        "test-38-audit-selftest.yml": r'assert unsafe("permissions:\n  contents: write\nrun: git push origin main")',
+        "toplu-sistem-kontrol.yml": r'if re.search(r"\bgit\s+push\b",raw) and not p.name.startswith("test-"):report["warnings"].append(f"Review git push: {p}")',
+    }
+    literal = audit_literal_lines.get(path.name)
+    literal_only = (read_only_audit_exemption and literal is not None
+                    and pushes == 1 and not PERMISSION.search('\n'.join(line for line in lines if line.strip() != literal))
+                    and all(line.strip() == literal for line in lines if push_pattern.search(line)))
+    if literal_only:
         tier = "READ_ONLY_AUDIT_TEXT"
+    elif pushes and (gates < pushes or pushes_without_prior_gate):
+        tier = "CRITICAL_UNGATED_PUSH"
     elif has_write and (protected or risky_triggers):
         tier = "HIGH_WRITE_OR_TRIGGER"
     elif has_write or has_permission:
