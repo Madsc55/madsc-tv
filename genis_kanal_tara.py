@@ -1,4 +1,5 @@
 import csv,re,urllib.request,concurrent.futures,subprocess,unicodedata
+from scripts.youtube_turkish_tv_discovery import classify
 SOURCES={
 'iptv-org':'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/tr.m3u',
 'omerdenizhan':'https://raw.githubusercontent.com/omerdenizhan/IPTV-M3U/main/m3u/turkiye.m3u',
@@ -37,6 +38,7 @@ rows=[];seen=set()
 for source,txt,status in sources:
  print('SOURCE',source,status,'entries',len(parse(txt)))
  for n,u,m in parse(txt):
+  if classify(n, category=(re.search(r'group-title="([^"]*)"',m) or [None,''])[1], source=source, url=u) != 'REVIEW_TURKISH_TV_CANDIDATE_NOT_APPROVED':continue
   if u in knownurls or u in seen:continue
   seen.add(u)
   tvgid=(re.search(r'tvg-id="([^"]*)"',m) or [None,''])[1]
@@ -47,7 +49,7 @@ def probe(row):
  n,u,source,kind,tvgid,logo=row
  try:
   p=subprocess.run(['ffprobe','-v','error','-rw_timeout','6500000','-analyzeduration','800000','-probesize','800000','-show_entries','stream=codec_type','-of','csv=p=0',u],capture_output=True,text=True,timeout=11)
-  ok=p.returncode==0 and ('video' in p.stdout or 'audio' in p.stdout)
+  ok=p.returncode==0 and ('video' in p.stdout and 'audio' in p.stdout)
  except Exception:ok=False
  return (n,source,kind,'ERISIM_VAR' if ok else 'DOGRULANAMADI',u,tvgid,logo)
 with concurrent.futures.ThreadPoolExecutor(max_workers=28) as ex:result=list(ex.map(probe,rows))
