@@ -9,6 +9,7 @@ import time
 import urllib.request
 import urllib.parse
 from pathlib import Path
+from scripts.youtube_turkish_tv_discovery import classify
 
 SOURCES = [
  "https://iptv-org.github.io/iptv/countries/tr.m3u",
@@ -88,6 +89,8 @@ def hls_probe(url, seconds=30):
             lines = [x.strip() for x in data.splitlines() if x.strip() and not x.startswith("#")]
             if not lines:
                 return "DOGRULANAMADI", "Bos HLS listesi", segments
+            if re.search(r"#EXT-X-(?:SESSION-)?KEY:.*METHOD=(?!NONE(?:,|$))", data, re.M):
+                return "DOGRULANAMADI", "Sifreli HLS", segments
             if "#EXT-X-STREAM-INF" in data:
                 url = urllib.parse.urljoin(url, lines[0])
                 continue
@@ -138,6 +141,8 @@ for source in SOURCES:
         entries = list(parse(content))
         print(f"Kaynak: {source} -> {len(entries)} kayit")
         for name, url, logo in entries:
+            if classify(name, source=source, url=url) != 'REVIEW_TURKISH_TV_CANDIDATE_NOT_APPROVED':
+                continue
             if url not in urls:
                 raw_candidates.append((name, url, source))
             if url not in urls and url not in candidates:
