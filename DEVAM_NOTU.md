@@ -1,3 +1,8 @@
+## 2 Ocak 2027 — 100 eksik çözünürlük, mevcut HLS metadata denetimi
+- Kullanıcı 01:27 TSİ'de eksik sayısal çözünürlüklerin bulunmasını istedi. 100 kayıt / 96 benzersiz mevcut adrese yalnız manifest metadata okuması yapıldı; medya segmenti, yayın kaydı, şifre çözme, yeni URL arama veya cihaz testi yapılmadı.
+- 10 mevcut manifest RESOLUTION değeri ilan etti (çoklu kalite varsa en yüksek ilan edilen yükseklik). 8 manifest çözünürlük alanı içermedi, kalan 78 benzersiz adres HTTP/ağ hatası verdi. Önceki final raporu hash eşleşmesinde kalanlara yeni çözünürlük bulunamadı. 10 kayıt etiketlendi; 90 kayıt için güvenilir sayısal veri yok. Ayrıntı: raporlar/KANAL_COZUNURLUK_MANIFEST_2027-01-02.json (URL hash'leri ve gözlenen metadata).
+- Sadece EXTINF görünen adları değişti. 1187 kayıt, 1097 sayısal etiket, tüm logo/ID/grup/URL/sıra korunur. Bu değerler yayıncı manifestinin ilan ettiği üst kalite; cihazda oynatma veya gerçek anlık çözünürlük teyidi değil. Yeni GitHub kontrolü bekleniyor.
+
 ## 2 Ocak 2027 — Kullanıcı onaylı tüm kanal görünen adları / çözünürlük standardı
 - 14 kategori, 1187 kaydın tamamı incelendi. 327 görünen ad düzenlendi; YEDEKLER'deki 148 adın YEDEK eki kaldırıldı (grup adı ve sıra aynı). Bütün mevcut sayısal çözünürlükler standart büyük harfli P SD/HD/FHD/QHD/UHD biçiminde yazıldı; GEO-BLOCKED ve NOT 24/7 uyarıları korundu.
 - 14 kayıt TEST_RAPORU.csv, 17 kayıt ana_liste_saglik_raporu.csv, 2 kayıt aynı URL/kanalın mevcut liste etiketiyle çözünürlük aldı. Bunlar geçmiş ölçüm veya mevcut kaynak metadata'sıdır, yeni canlı oynatma onayı değildir. 1087 kayıtta sayısal çözünürlük etiketi var; 100 kayıtta güvenilir sayısal veri olmadığı için mevcut ad korundu ve değer uydurulmadı.
