@@ -1,3 +1,8 @@
+## 2 Ocak 2027 — Kullanıcı onaylı tüm kanal görünen adları / çözünürlük standardı
+- 14 kategori, 1187 kaydın tamamı incelendi. 327 görünen ad düzenlendi; YEDEKLER'deki 148 adın YEDEK eki kaldırıldı (grup adı ve sıra aynı). Bütün mevcut sayısal çözünürlükler standart büyük harfli P SD/HD/FHD/QHD/UHD biçiminde yazıldı; GEO-BLOCKED ve NOT 24/7 uyarıları korundu.
+- 14 kayıt TEST_RAPORU.csv, 17 kayıt ana_liste_saglik_raporu.csv, 2 kayıt aynı URL/kanalın mevcut liste etiketiyle çözünürlük aldı. Bunlar geçmiş ölçüm veya mevcut kaynak metadata'sıdır, yeni canlı oynatma onayı değildir. 1087 kayıtta sayısal çözünürlük etiketi var; 100 kayıtta güvenilir sayısal veri olmadığı için mevcut ad korundu ve değer uydurulmadı.
+- Yalnız EXTINF virgülünden sonraki görünen ad değişti; URL, tvg-name/ID/logo, kategori, sıralama ve tüm kayıt sayıları birebir korundu. Önceki MAIN 7b976e32b1bcadf7336a1218ee600610ac7539b9 geri dönüş noktası. Yeni GitHub kontrolü bekleniyor.
+
 ## 2 Ocak 2027 — Kullanıcı onaylı FAVORİLER (66) dört alternatif değişimi
 - Kullanıcı 01:18 TSİ'de mevcut alternatiflerle değiştirmeyi, YEDEKLER'i de dikkate almayı onayladı. Sadece 1, 3, 7 ve 10. kayıtlar aynı sıralarda değiştirildi: TRT 1 2 1080P FHD; TRT 2 720P HD; NOW 720P HD; STAR TV 1080P FHD. Önceki EPG/IBO kimlikleri ve logolar korunmuştur.
 - Dört eski bağlantı ve tam kayıt, `madsc_kesif/ibo_favoriler_66_calismayan_20270102.json` kullanıcı tarafından çalışmıyor bildirimi arşivinde tutuldu; hiçbir başka kanal veya URL için çalışmıyor hükmü verilmedi. CALISMAYANLAR.txt kanal adı bazlı genelleme yapılmaması için değişmedi; arşiv URL bazlıdır.
