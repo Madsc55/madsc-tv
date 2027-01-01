@@ -1,3 +1,8 @@
+## 2 Ocak 2027 — Kullanıcı İBO oynatma gözlemi (FAVORİLER 66)
+- Kullanıcı 01:16 TSİ'de 1, 3, 7 ve 10. FAVORİLER (66) kayıtlarının çalışmadığını bildirdi. Bu cihaz gözlemidir, bağımsız teknik test değildir.
+- Playlist blob 6ddc1c2bb80bda6c344009f7f4a02711e82220c3: 1. TRT 1 5 720P HD (tvg-id af0zo9et4xguwsk); 3. TRT 2 1080P FHD (tvg-id nzdc0yd5xxv43yl); 7. NOW 1080P FHD (tvg-id m0abaihy7vla6ma); 10. STAR TV 1080P FHD (tvg-id 75tz02ooforewap). Diğer URL varyantlarına genellenmez.
+- Aynı kanalın mevcut listedeki alternatifleri incelendi; oynatma doğrulaması yapılmadı. Kullanıcı kesin taşıma/değiştirme tercihi belirleyene kadar kanal adresleri, diğer kategoriler ve sıra değiştirilmedi.
+
 ## 2 Ocak 2027 — Eski MADSC-Tv MAIN: üç regresyon düzeltmesi
 - MAIN logo commit'i 5640140: 14 kategori, 1187 kayıt; 150 YEDEKLER dahil boş logo alanı yok. Yayın adresleri ve sıra değişmedi.
 - MAIN run #53202836873: 143 test, 3 hata. Kök neden: EPG kodu için çift push tetikleyicisi, keşif isteği dosyasına özgü push istisnasını yok sayan test, NOT_APPROVED durumunu APPROVED sanan alt dize testi.
