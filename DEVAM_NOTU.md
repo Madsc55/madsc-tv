@@ -1,3 +1,8 @@
+## 2 Ocak 2027 — Kullanıcı onaylı FAVORİLER (66) dört alternatif değişimi
+- Kullanıcı 01:18 TSİ'de mevcut alternatiflerle değiştirmeyi, YEDEKLER'i de dikkate almayı onayladı. Sadece 1, 3, 7 ve 10. kayıtlar aynı sıralarda değiştirildi: TRT 1 2 1080P FHD; TRT 2 720P HD; NOW 720P HD; STAR TV 1080P FHD. Önceki EPG/IBO kimlikleri ve logolar korunmuştur.
+- Dört eski bağlantı ve tam kayıt, `madsc_kesif/ibo_favoriler_66_calismayan_20270102.json` kullanıcı tarafından çalışmıyor bildirimi arşivinde tutuldu; hiçbir başka kanal veya URL için çalışmıyor hükmü verilmedi. CALISMAYANLAR.txt kanal adı bazlı genelleme yapılmaması için değişmedi; arşiv URL bazlıdır.
+- 66 FAVORİLER kaydı, 150 YEDEKLER, diğer kategoriler ve toplam 1187 kayıt korundu. Oynatma cihazda doğrulanmadı; eski bağlantılar Git geçmişi ve arşivde geri alınabilir.
+
 ## 2 Ocak 2027 — Kullanıcı İBO oynatma gözlemi (FAVORİLER 66)
 - Kullanıcı 01:16 TSİ'de 1, 3, 7 ve 10. FAVORİLER (66) kayıtlarının çalışmadığını bildirdi. Bu cihaz gözlemidir, bağımsız teknik test değildir.
 - Playlist blob 6ddc1c2bb80bda6c344009f7f4a02711e82220c3: 1. TRT 1 5 720P HD (tvg-id af0zo9et4xguwsk); 3. TRT 2 1080P FHD (tvg-id nzdc0yd5xxv43yl); 7. NOW 1080P FHD (tvg-id m0abaihy7vla6ma); 10. STAR TV 1080P FHD (tvg-id 75tz02ooforewap). Diğer URL varyantlarına genellenmez.
