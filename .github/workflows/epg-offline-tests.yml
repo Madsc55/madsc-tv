@@ -1,10 +1,6 @@
 name: EPG Offline Regression Tests
 on:
-  push:
-    paths:
-      - 'scripts/build_epg.py'
-      - 'test_epg_download_limits.py'
-      - '.github/workflows/epg-offline-tests.yml'
+  # MAIN push regressions run in the central audit; PR/manual checks remain.
   pull_request:
     paths:
       - 'scripts/build_epg.py'

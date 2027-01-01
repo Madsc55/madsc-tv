@@ -21,7 +21,16 @@ class TurkishTvGateTests(unittest.TestCase):
         self.assertEqual(classify("Türk TV", url="https://youtube.com/watch?v=abcdefghijk", youtube=True),
                          "REJECT_NOT_CONFIRMED_LIVE")
     def test_never_grants_playlist_approval(self):
-        self.assertNotIn("APPROVED", classify("Türk TV", url="https://example.org/live"))
+        # NOT_APPROVED is a denial, not an approval. Check the full status.
+        for name, kwargs, expected in (
+            ("Türk TV", {}, "REVIEW_TURKISH_TV_CANDIDATE_NOT_APPROVED"),
+            ("Türk Radyo FM", {}, "REJECT_RADIO"),
+            ("Türk TV DRM", {}, "REJECT_ENCRYPTED_OR_PAID"),
+            ("Türk TV", {"language": "en"}, "REJECT_NON_TURKISH_LANGUAGE"),
+            ("World News", {}, "REVIEW_TURKISH_LANGUAGE_UNVERIFIED"),
+        ):
+            with self.subTest(name=name, kwargs=kwargs):
+                self.assertEqual(classify(name, url="https://example.org/live", **kwargs), expected)
 
 if __name__ == "__main__":
     unittest.main()

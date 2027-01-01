@@ -1,3 +1,10 @@
+## 2 Ocak 2027 — Eski MADSC-Tv MAIN: üç regresyon düzeltmesi
+- MAIN logo commit'i 5640140: 14 kategori, 1187 kayıt; 150 YEDEKLER dahil boş logo alanı yok. Yayın adresleri ve sıra değişmedi.
+- MAIN run #53202836873: 143 test, 3 hata. Kök neden: EPG kodu için çift push tetikleyicisi, keşif isteği dosyasına özgü push istisnasını yok sayan test, NOT_APPROVED durumunu APPROVED sanan alt dize testi.
+- EPG çevrimdışı PR/manuel kontrolleri korunuyor; MAIN push denetimi merkezi tek test koşusuna bağlı. Keşif tetikleyicisi değişmedi; regresyon testi yalnız açık istek dosyasını kabul eder. Kanal onay kapısı değişmedi; tam durum kodlarıyla negatif test güçlendirildi.
+- Yerel exact-snapshot testleri: 143/143 başarılı (git HEAD geri yükleme testi için korunan dosyaların izole yerel Git fixture'ı kullanıldı). Yeni GitHub Actions sonucu bekleniyor. Canlı yayın testi başlatılmadı, playlist ve logo dosyalarına dokunulmadı.
+- K1–K5 #78: taslak #80/#81 geçmiş CI başarılı, #82/#83 başarısız; #79 için PR koşusu bulunamadı. Taslaklar birleştirilmedi; 26 güvenlik kuralı ve 92 davranışsal eşdeğerlik kabulü açık.
+
 ## 14 Ekim 2026 — TOPLU OTOMASYON YUKU AZALTMA / EK DENETIMLER ELLE
 - Kullanici merkezi testin yesil oldugunu bildirdi; gereksiz tekrarlari tek committe azaltma istendi.
 - Haftalik Cuma ana kanal + EPG denetiminin otomatik schedule tetigi kaldirildi; workflow_dispatch saklandi. Ana liste sagligi ayin 1 ve 15'inde, birlesik kanal kesfi her gun iki kez suruyor.

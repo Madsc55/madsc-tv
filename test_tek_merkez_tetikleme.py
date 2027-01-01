@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from scripts.central_consolidation_audit import push_rules
 
 ROOT = Path(__file__).resolve().parent
 
@@ -33,6 +34,13 @@ class TekMerkezKuralTesti(unittest.TestCase):
         self.assertIn("workflows: ['EPG Günlük Güncelleme']", pages)
         self.assertIn("github.event.workflow_run.conclusion == 'success'", pages)
         self.assertIn("  workflow_dispatch:", pages)
+        offline = (ROOT / ".github/workflows/epg-offline-tests.yml").read_text()
+        self.assertIsNone(push_rules(offline))
+        self.assertIn("  pull_request:", offline)
+        self.assertIn("  workflow_dispatch:", offline)
+        self.assertIn("test_epg_download_limits", offline)
+        self.assertIn("'.github/workflows/epg-offline-tests.yml'", central)
+        self.assertIn("python3 -m unittest discover -s . -p 'test_*.py'", central)
         for path in ("scripts/build_epg.py", "scripts/build_ibo_epg_test.py",
                      ".github/workflows/epg-gunluk.yml", ".github/workflows/epg-pages.yml"):
             self.assertIn("'" + path + "'", central)
@@ -51,7 +59,8 @@ class TekMerkezKuralTesti(unittest.TestCase):
     def test_kesif_kod_degisikligi_ayri_yayin_taramasi_baslatmaz(self):
         workflow = (ROOT / ".github/workflows/madsc-birlesik-kesif.yml").read_text()
         central = (ROOT / ".github/workflows/madsc-aylik-merkezi-denetim.yml").read_text()
-        self.assertNotIn("\n  push:", workflow)
+        # A deliberate request file may trigger discovery; code changes must not.
+        self.assertEqual(push_rules(workflow), ["ops/discovery-run-request.txt"])
         self.assertIn("  workflow_dispatch:", workflow)
         self.assertIn("    - cron: '0 6,18 * * *'", workflow)
         for path in ("madsc_akilli_kesif.py", "scripts/discovery_archive.py",
