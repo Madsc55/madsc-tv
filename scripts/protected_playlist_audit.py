@@ -62,6 +62,18 @@ def audit_master(text):
         seen.add(key)
         if r["group"] in masters:
             identities[r["url"]].append(r)
+    # An approved promotion is a move, not a persistent pool duplicate.
+    # Match the whole record except group-title (which changes on moves).
+    def pool_key(record):
+        header = re.sub(r'(?<=\s)group-title="[^"]*"', 'group-title=""',
+                        record["header"], count=1)
+        return (header, tuple(record["directives"]), record["url"])
+
+    master_keys = {pool_key(r) for r in records if r["group"] in masters}
+    pool_duplicates = [{"group": r["group"], "line": r["line"]}
+                       for r in records if r["group"] in backups and pool_key(r) in master_keys]
+    if pool_duplicates:
+        errors.append(f"HEPSİ ve YEDEKLER arasında birebir tekrar: {len(pool_duplicates)}")
     for group, count in counts.items():
         match = GROUP_COUNT.fullmatch(group)
         if not match or int(match.group(2)) != count:
@@ -95,6 +107,7 @@ def audit_master(text):
         "category_counts": dict(counts),
         "total_category_records_not_master_count": len(records),
         "exact_duplicates": duplicates,
+        "master_backup_exact_duplicates": pool_duplicates,
         "active_url_outside_master": missing,
         "identity_review": review,
         "errors": errors,

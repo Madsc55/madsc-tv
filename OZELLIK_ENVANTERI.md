@@ -45,3 +45,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - **IBO aday inceleme kuyruğu:** `scripts/central_ibo_review_queue.py`, `test_central_ibo_review_queue.py`; aday kanıtı varsa tekrarsız CSV üretir, IBO onayı ve liste aktarımı yapmaz. Kaynak mutabakatında ham kaynak adı tekrarları da denetlenir.
 
 - 2 Ocak 2027 MAIN: EPG çevrimdışı PR/manuel testleri korunarak çift push kaldırıldı; keşif istek dosyası istisnası ve tam durum kodlu onay ret regresyonu doğrulandı. Yerel 143/143; GitHub CI bekleniyor.
+
+- 2 Ocak 2027: `scripts/protected_playlist_audit.py` 39 numaralı salt-okunur denetimde HEPSİ/YEDEKLER birebir aktarım tekrarını da tespit eder. Grup dışındaki tüm metadata/program/URL eşit olmalıdır; farklı alternatif korunur, otomatik silme yoktur. İki yeni ağsız regresyon; GitHub sonucu bekleniyor.

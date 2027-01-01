@@ -58,6 +58,26 @@ class MasterAuditTests(unittest.TestCase):
         self.assertEqual(len(result["identity_review"]), 1)
         self.assertFalse(result["automatic_changes"])
 
+    def test_exact_promoted_record_must_not_remain_in_backup(self):
+        url = "https://example.invalid/a"
+        result = audit_master(playlist(
+            entry("HEPSİ (1)", "TRT 2 720P HD", "trt2", url),
+            entry("YEDEKLER (1)", "TRT 2 720P HD", "trt2", url)))
+        self.assertEqual(len(result["master_backup_exact_duplicates"]), 1)
+        self.assertTrue(result["errors"])
+        self.assertFalse(result["automatic_changes"])
+
+    def test_different_backup_url_quality_identity_or_program_is_preserved(self):
+        a, b = "https://example.invalid/a", "https://example.invalid/b"
+        result = audit_master(playlist(
+            entry("HEPSİ (1)", "TRT 2 720P HD", "trt2", a, "#EXTVLCOPT:program=1"),
+            entry("YEDEKLER (4)", "TRT 2 720P HD", "trt2", b, "#EXTVLCOPT:program=1"),
+            entry("YEDEKLER (4)", "TRT 2 1440P QHD", "trt2", a, "#EXTVLCOPT:program=1"),
+            entry("YEDEKLER (4)", "TRT 2 720P HD", "other", a, "#EXTVLCOPT:program=1"),
+            entry("YEDEKLER (4)", "TRT 2 720P HD", "trt2", a, "#EXTVLCOPT:program=2")))
+        self.assertFalse(result["master_backup_exact_duplicates"])
+        self.assertFalse(result["errors"])
+
     def test_missing_master_and_missing_record_url_are_detected(self):
         r = audit_master(playlist(entry("ULUSAL (1)", "TRT 1", "trt", "https://example.invalid/a")))
         self.assertTrue(r["errors"])
