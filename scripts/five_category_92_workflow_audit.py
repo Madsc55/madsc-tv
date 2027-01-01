@@ -41,6 +41,7 @@ def inspect(root=ROOT):
     folder = root / ".github" / "workflows"
     items = []
     legacy_contents = {}
+    post_baseline = []
     new_category_files = {f"madsc-0{n}-" for n in range(1, 6)}
     for path in sorted(folder.glob("*.y*ml")):
         if path.name in ("k1-protected-write-tests.yml", "madsc-hizli-on-kontrol.yml"):
@@ -48,6 +49,23 @@ def inspect(root=ROOT):
         if any(path.name.startswith(prefix) for prefix in new_category_files):
             continue  # Five new category workflows are not among the original 92.
         raw = path.read_text(encoding="utf-8")
+        # Added after the 92-workflow baseline (commit 8019e9f). Track it
+        # separately; the all-workflow K1 risk inventory still scans it.
+        if path.name == "k5-vod-snapshot-safety.yml":
+            risks = [line.strip()[:240] for line in raw.splitlines()
+                     if WRITE_SIDE_EFFECT.search(line)]
+            explicit_read = bool(re.search(r"(?m)^  contents:\s*read\s*$", raw))
+            write_signal = bool(re.search(r"(?m)^\s*contents:\s*write\s*$", raw))
+            if not explicit_read or write_signal or risks:
+                raise SystemExit("Post-baseline VOD safety workflow requires read-only review")
+            post_baseline.append({
+                "file": path.name,
+                "purpose": "POST_BASELINE_VOD_SNAPSHOT_REGRESSION",
+                "explicit_contents_read": explicit_read,
+                "write_risk_commands": risks,
+                "behavioral_parity_verified": False,
+            })
+            continue
         legacy_contents[path.name] = raw
         commands = list(dict.fromkeys(re.findall(r"(?:(?:python3?|bash|sh)\s+(?:-m\s+\w+\s+)?)([\w./-]+\.(?:py|sh))", raw)))
         uses = list(dict.fromkeys(re.findall(r"^\s+-?\s*uses:\s*([^\s#]+)", raw, re.M)))
@@ -188,6 +206,8 @@ def inspect(root=ROOT):
     counts = Counter(x["primary_category"] for x in items)
     risks = [x["file"] for x in items if (x["contents_write"] or x["git_push_command_count"] or x["write_risk_commands"]) and (x["cron_utc"] or x["push"] or x["workflow_run"])]
     return {
+        "post_baseline_workflows": post_baseline,
+        "post_baseline_workflow_count": len(post_baseline),
         "total": len(items), "category_counts": {CATEGORIES[n][0]: counts[n] for n in CATEGORIES},
         "scheduled": sum(bool(x["cron_utc"]) for x in items),
         "cron_entries": sum(len(x["cron_utc"]) for x in items),

@@ -261,6 +261,32 @@ class CentralCronRegressionTests(unittest.TestCase):
         self.assertEqual(report["migration_blocked_count"], 92)
         self.assertTrue(all(not item["behavioral_parity_verified"] for item in report["items"]))
 
+    def test_post_baseline_vod_ci_reported_without_changing_legacy_denominator(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / ".github" / "workflows"
+            folder.mkdir(parents=True)
+            for number in range(92):
+                (folder / f"legacy-{number:02d}.yml").write_text(
+                    "name: Legacy\non:\n  workflow_dispatch:\njobs: {}\n")
+            vod = folder / "k5-vod-snapshot-safety.yml"
+            vod.write_text("name: VOD\non:\n  workflow_dispatch:\npermissions:\n  contents: read\njobs: {}\n")
+            report = inspect(root)
+            self.assertEqual(report["total"], 92)
+            self.assertEqual(report["migration_blocked_count"], 92)
+            self.assertEqual(report["behavioral_parity_verified_count"], 0)
+            self.assertEqual(report["post_baseline_workflow_count"], 1)
+            self.assertEqual(report["post_baseline_workflows"][0]["file"], vod.name)
+            self.assertFalse(report["post_baseline_workflows"][0]["behavioral_parity_verified"])
+            unknown = folder / "unreviewed-new.yml"
+            unknown.write_text("name: Unknown\non:\n  workflow_dispatch:\njobs: {}\n")
+            with self.assertRaisesRegex(SystemExit, "Legacy inventory mismatch"):
+                inspect(root)
+            unknown.unlink()
+            vod.write_text("permissions:\n  contents: write\njobs: {}\n")
+            with self.assertRaisesRegex(SystemExit, "read-only review"):
+                inspect(root)
+
     def test_exact_schedule_match_and_unmatched_schedule(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

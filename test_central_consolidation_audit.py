@@ -17,8 +17,13 @@ class TopluMerkezTesti(unittest.TestCase):
         }
         result = analyze(flows, cases)
         for case in result["senaryolar"]:
-            self.assertEqual(case["push_is_akislari"],
-                             ["madsc-aylik-merkezi-denetim.yml"], case["islem"])
+            expected = ["madsc-aylik-merkezi-denetim.yml"]
+            # K1 deliberately checks changed workflow definitions; do not
+            # hide that separate static match or weaken security coverage.
+            if case["islem"] in ("Ana logo workflow", "EPG yayını"):
+                expected = ["k1-protected-write-tests.yml", *expected]
+                self.assertFalse(case["tek_merkez_hedefi_saglandi"])
+            self.assertEqual(case["push_is_akislari"], expected, case["islem"])
 
     def test_tum_yeni_testler_ve_analiz_araclari_tek_merkeze_gider(self):
         root = Path(".github/workflows")
@@ -36,6 +41,9 @@ class TopluMerkezTesti(unittest.TestCase):
             # The branch-only five-stage CI intentionally runs for central
             # security/audit changes. Keep the second trigger visible rather
             # than incorrectly asserting that it does not exist.
+            if case["islem"] == "Ana liste sağlık workflow":
+                expected = ["k1-protected-write-tests.yml", *expected]
+                self.assertFalse(case["tek_merkez_hedefi_saglandi"])
             if case["islem"] == "Merkezi denetim kodu":
                 expected = ["madsc-05-genel-bakim.yml", *expected]
             if case["islem"] == "Ana liste yayın kodu":

@@ -1,3 +1,9 @@
+## 2 Ocak 2027 — K1/K5 geliştirme dalı eski workflow envanteri
+- Geliştirme dalı 3ce32f8 üzerinde #52845200575/#52845200532/#52845200515 kırmızı koşularının somut kökü: 92 tarihsel workflow listesine sonradan eklenen K5 VOD salt-okunur regresyonunun yanlış dahil edilmesi ve K1 güvenlik kontrolünün bilinçli workflow tetiklerini eski tek-merkez testinin tanımaması.
+- K5 VOD kontrolü raporda ayrı görünür; tanımsız yeni workflow ve yazma sinyali hâlâ kapalı-güvenli hata verir. K1 tüm workflow risk denetimi 100 dosyayı tarar. Eski payda 92, davranışsal kabul 0/92, runtime kural kanıtı 0/26; üretim onayı verilmedi.
+- Yerel 48/48 hedefli test ve 17/17 toplu güvenlik test paketi geçti. Mevcut ana liste, EPG, logo, arşiv ve güvenlik kuralları değiştirilmedi. Gerçek CI henüz bekleniyor. MAIN ve eski workflow'lar birleştirilmedi/kapatılmadı.
+- Sonraki: #82/#83 taslaklarını yeni geliştirme dalıyla uyumlu hale getir; gerçek runtime ve 92 eşdeğerlik kanıtlarını ayrı değerlendir.
+
 ## 10 Kasım 2026 — Kırmızı CI koşuları / hata tanılama önceliği
 
 - Kullanıcı GitHub Actions ekranlarında K1 Protected Write Gate Negative Tests #282–#292 ve MADSC 05 bakım koşularının kırmızı olduğunu gösterdi. Önceki yanıtlarda Actions sonuçları doğrulanmadan ardışık commitler üretildi; bu bir çözüm değildir.
