@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import unicodedata
 
 EXACT = ("CALISANLAR.m3u", "CALISMAYANLAR.txt", "YENILER.m3u",
          "YABANCI_KANALLAR.m3u", "GUVENLIK_KURALLARI.md", "AGENTS.md")
@@ -19,12 +20,21 @@ def git(*args):
     return subprocess.check_output(["git", *args]).decode("utf-8").strip()
 
 
+def fold_protected_name(path):
+    # Turkish dotted/dotless I and canonically equivalent accents must not
+    # create aliases outside the protected-path policy. Preserve real names
+    # for Git commands, filesystem access and audit output.
+    folded = unicodedata.normalize("NFC", path.replace("\\", "/")).casefold()
+    return folded.replace("i\u0307", "i").translate(str.maketrans(
+        "ıüşöçğ", "iusocg"))
+
+
 def protected(path):
-    folded = path.casefold()
-    return (folded in {name.casefold() for name in EXACT}
-            or any(folded.startswith(prefix.casefold()) for prefix in PREFIXES)
+    folded = fold_protected_name(path)
+    return (folded in {fold_protected_name(name) for name in EXACT}
+            or any(folded.startswith(fold_protected_name(prefix)) for prefix in PREFIXES)
             or folded.endswith((".m3u", ".m3u8"))
-            or any(part in ("favoriler", "hepsi", "yedekler", "epg", "logolar", "logos", "arsiv") for part in folded.split("/"))
+            or any(part in ("favoriler", "favorites", "hepsi", "yedekler", "epg", "logolar", "logos", "arsiv") for part in folded.split("/"))
             or Path(folded).stem in {"favoriler", "favorites", "hepsi"})
 
 
@@ -48,13 +58,13 @@ def working_snapshot():
     # Keep generated nested candidate M3U reports outside protected collections.
     untracked = subprocess.check_output(["git", "ls-files", "--others", "-z"]).decode().split("\0")
     def protected_untracked(name):
-        folded = name.casefold()
+        folded = fold_protected_name(name)
         return protected(name) and (
             "/" not in name
-            or any(part in ("favoriler", "hepsi", "yedekler", "epg", "logolar", "logos", "arsiv")
+            or any(part in ("favoriler", "favorites", "hepsi", "yedekler", "epg", "logolar", "logos", "arsiv")
                    for part in folded.split("/"))
             or Path(folded).stem in {"favoriler", "favorites", "hepsi"}
-            or any(folded.startswith(prefix.casefold()) for prefix in PREFIXES)
+            or any(folded.startswith(fold_protected_name(prefix)) for prefix in PREFIXES)
         )
     paths = (set(tree("HEAD"))
              | {p for p in tracked if p and protected(p)}

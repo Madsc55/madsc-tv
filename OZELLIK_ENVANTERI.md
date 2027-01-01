@@ -97,3 +97,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 22 Ekim Kural24 job/step kapsamı: mevcut risk ve acceptance raporunda satır/job/adım/if/reusable/continue-on-error ve aynı-job önceki gate sinyali var. 24 kapsam kaydında 18 komut/script-adı sinyalli, altı bu bağlamda sinyalsiz; dolaylı etkiler manuel inceleme bekler. Yedi bağlam regresyonu, yerel 15/15 paket; runtime kabulü verilmez.
 
 - 2 Ocak 2027 K1/K5 geliştirme dalı: 92 eski workflow + sonradan eklenen VOD regresyonu ayrı raporlanır; K1 kapsamı 100 workflow. 17/17 yerel güvenlik paketi başarılı; canlı kabul 0/26 ve 0/92 değişmedi.
+
+- 2 Ocak 2027 K1: Türkçe/Unicode ve FAVORITES eşdeğer korunan adlar için gerçek Git ve çalışma anı snapshot regresyonları eklendi. 50/50 hedefli, 17/17 paket; MAIN ve protected veri korunur.

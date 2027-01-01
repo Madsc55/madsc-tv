@@ -67,6 +67,20 @@ class ProtectedGateIntegrationTests(unittest.TestCase):
                 self.assertIn(name, result.stderr)
                 path.unlink()
 
+    def test_real_git_denies_turkish_and_english_protected_aliases(self):
+        for name in ("FAVORİLER.json", "cache/HEPSİ/order.json",
+                     "cache/FAVORITES/order.json", "cache/ARŞİV/history.json",
+                     "GÜVENLİK_KURALLARI.md"):
+            with self.subTest(path=name):
+                path = self.repo / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("protected fixture", encoding="utf-8")
+                result = self.gate()
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(name, result.stderr)
+                self.assertEqual(path.read_text(), "protected fixture")
+                path.unlink()
+
     def test_option_like_baseline_cannot_hide_committed_protected_change(self):
         (self.repo / "AGENTS.md").write_text("protected policy", encoding="utf-8")
         self.git("add", "AGENTS.md")

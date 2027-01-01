@@ -160,7 +160,9 @@ class RuntimeIntegrityTests(unittest.TestCase):
             self.assertEqual(run("snapshot").returncode, 0)
             for name in ("cache/HEPSI/state.json", "cache/EPG/tv.xml",
                          "cache/logos/logo.png", "cache/logolar/logo.png",
-                         "cache/arsiv/history.json", "cache/favorites.json"):
+                         "cache/arsiv/history.json", "cache/favorites.json",
+                         "cache/FAVORİLER/state.json", "cache/HEPSİ/order.json",
+                         "cache/FAVORITES/order.json", "cache/ARŞİV/history.json"):
                 with self.subTest(path=name):
                     path = root / name
                     path.parent.mkdir(parents=True, exist_ok=True)

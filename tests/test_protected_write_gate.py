@@ -53,6 +53,22 @@ class ProtectedWriteGateTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(protected(path))
 
+    def test_turkish_unicode_and_english_favorite_aliases_are_protected(self):
+        from scripts.k1_protected_integrity import protected
+        paths = [
+            "FAVORİLER.json", "nested/FAVORİLER/state.json",
+            "nested/HEPSİ/order.json", "nested/FAVORITES/state.json",
+            "nested/ARŞİV/history.json", "nested/ARS\u0327I\u0307V/history.json",
+            "GÜVENLİK_KURALLARI.md", "ÇALIŞMAYANLAR.txt",
+            "nested/FAVORİLER\\state.json",
+        ]
+        for name in paths:
+            with self.subTest(path=name):
+                self.assertTrue(blocked_paths([name]))
+                self.assertTrue(protected(name))
+        self.assertEqual(blocked_paths(["madsc_kesif/rapor.json"]), [])
+        self.assertFalse(protected("madsc_kesif/rapor.json"))
+
     def test_reports_are_allowed(self):
         self.assertEqual(blocked_paths(["madsc_kesif/report.json", "DEVAM_NOTU.md"]), [])
 

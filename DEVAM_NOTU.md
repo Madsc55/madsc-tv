@@ -1,3 +1,9 @@
+## 2 Ocak 2027 — K1 korunan adların Türkçe Unicode güvenliği
+- #53206617927 hızlı ve #53206617922 K1 CI başarılı (17/17); #53206617996 birleşik kabul 26 canlı kural kanıtı eksikliği nedeniyle kapalı. Regresyon testleri geçti.
+- Gerçek açık yeniden üretildi: FAVORİLER/HEPSİ/ARŞİV, English FAVORITES ve Türkçe güvenlik dosyası yazım çeşitleri iki koruma kontrolünde eşleşmiyordu. Unicode ve Türkçe harf normalizasyonu uygulandı; mevcut izinli rapor yolu korunuyor.
+- Yerel gerçek geçici Git testleri ve dosya snapshot kontrolü: 50/50 hedefli, 17/17 toplu paket başarılı. Eski protected listeler, MAIN, yayınlar, logolar, arşiv ve EPG değişmedi. GitHub CI bekleniyor.
+- İzole gerçek Git kanıtı yalnız koruma kapsamına aittir; 26/26 üretim ve 92/92 davranış kabulü değildir. Canlı kanıt girişinin ayrı, güvenilir biçimde tasarlanması devam işidir.
+
 ## 2 Ocak 2027 — K1/K5 geliştirme dalı eski workflow envanteri
 - Geliştirme dalı 3ce32f8 üzerinde #52845200575/#52845200532/#52845200515 kırmızı koşularının somut kökü: 92 tarihsel workflow listesine sonradan eklenen K5 VOD salt-okunur regresyonunun yanlış dahil edilmesi ve K1 güvenlik kontrolünün bilinçli workflow tetiklerini eski tek-merkez testinin tanımaması.
 - K5 VOD kontrolü raporda ayrı görünür; tanımsız yeni workflow ve yazma sinyali hâlâ kapalı-güvenli hata verir. K1 tüm workflow risk denetimi 100 dosyayı tarar. Eski payda 92, davranışsal kabul 0/92, runtime kural kanıtı 0/26; üretim onayı verilmedi.

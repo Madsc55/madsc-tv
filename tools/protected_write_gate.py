@@ -7,6 +7,7 @@ import argparse
 import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import PurePosixPath
 
 PROTECTED_EXACT = frozenset({
@@ -21,6 +22,15 @@ PROTECTED_PREFIXES = ("yedekler/", "YEDEKLER/", "FAVORILER/", "HEPSI/",
                       "EPG/", "logolar/", "logos/", "arsiv/")
 
 
+def fold_protected_name(path):
+    # Turkish dotted/dotless I and canonically equivalent accents must not
+    # create aliases outside the protected-path policy. Preserve real names
+    # for Git commands, filesystem access and audit output.
+    folded = unicodedata.normalize("NFC", path.replace("\\", "/")).casefold()
+    return folded.replace("i\u0307", "i").translate(str.maketrans(
+        "ıüşöçğ", "iusocg"))
+
+
 def blocked_paths(paths):
     """Conservatively reject protected paths and any unexpected M3U mutations."""
     blocked = []
@@ -31,13 +41,13 @@ def blocked_paths(paths):
                 or any(part in ("", ".", "..") for part in parts)):
             blocked.append(name)
             continue
-        folded = name.casefold()
-        if (folded in {item.casefold() for item in PROTECTED_EXACT}
-                or any(folded.startswith(prefix.casefold()) for prefix in PROTECTED_PREFIXES)
+        folded = fold_protected_name(name)
+        if (folded in {fold_protected_name(item) for item in PROTECTED_EXACT}
+                or any(folded.startswith(fold_protected_name(prefix)) for prefix in PROTECTED_PREFIXES)
                 or PurePosixPath(name).suffix.lower() in (".m3u", ".m3u8")
                 or PurePosixPath(folded).stem in ("favoriler", "favorites", "hepsi")
-                or any(part.casefold() in ("favoriler", "hepsi", "yedekler",
-                                            "epg", "logolar", "logos", "arsiv") for part in parts)):
+                or any(part in ("favoriler", "favorites", "hepsi", "yedekler",
+                                            "epg", "logolar", "logos", "arsiv") for part in folded.split("/"))):
             blocked.append(name)
     return blocked
 
