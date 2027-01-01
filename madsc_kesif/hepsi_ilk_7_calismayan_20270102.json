@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "observed_at": "2027-01-02T02:20:06+03:00",
+  "observation_source": "user_playback_report",
+  "approval_at": "2027-01-02T02:22:20+03:00",
+  "previous_commit": "233d0ea78cede6245140af5073b81e6403d1a811",
+  "previous_playlist_blob": "4af22ff4d1912d82a36ea4506da0709f33cad6b9",
+  "category": "HEPSİ",
+  "scope": "only exact addresses reported by owner, not all channel alternatives",
+  "records": [
+    {
+      "position": 1,
+      "name": "24 TV 1 1080P FHD",
+      "record": "#EXTINF:-1 tvg-id=\"9b7ltozvb9c333g\" tvg-name=\"24 TV 1\" tvg-logo=\"https://i.ibb.co/PhwYjQ7/24tv.png\" group-title=\"📺 HEPSİ (370)\",24 TV 1 1080P FHD\nhttp://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/2319/index.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 2,
+      "name": "24 TV 2 720P HD",
+      "record": "#EXTINF:-1 tvg-id=\"9b7ltozvb9c333g\" tvg-name=\"24 TV 2\" tvg-logo=\"https://i.ibb.co/PhwYjQ7/24tv.png\" group-title=\"📺 HEPSİ (370)\",24 TV 2 720P HD\nhttps://turkmedya-live.ercdn.net/tv24/tv24.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 3,
+      "name": "24 TV 3 720P HD",
+      "record": "#EXTINF:-1 tvg-id=\"9b7ltozvb9c333g\" tvg-name=\"24 TV 3\" tvg-logo=\"https://i.ibb.co/PhwYjQ7/24tv.png\" group-title=\"📺 HEPSİ (370)\",24 TV 3 720P HD\nhttps://tv.ensonhaber.com/tv24/tv24.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 4,
+      "name": "24 TV 1080P FHD",
+      "record": "#EXTINF:-1 tvg-id=\"9b7ltozvb9c333g\" tvg-name=\"24 TV\" tvg-logo=\"https://i.ibb.co/PhwYjQ7/24tv.png\" group-title=\"📺 HEPSİ (370)\",24 TV 1080P FHD\nhttps://turkmedya-live.ercdn.net/tv24/tv24_1080p.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 5,
+      "name": "360 2 720P HD",
+      "record": "#EXTINF:-1 tvg-id=\"cphtdpl9j70cn3a\" tvg-name=\"360 2\" tvg-logo=\"https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png\" group-title=\"📺 HEPSİ (370)\",360 2 720P HD\nhttps://turkmedya-live.ercdn.net/tv360/tv360_720p.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 6,
+      "name": "360 720P HD",
+      "record": "#EXTINF:-1 tvg-id=\"cphtdpl9j70cn3a\" tvg-name=\"360\" tvg-logo=\"https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png\" group-title=\"📺 HEPSİ (370)\",360 720P HD\nhttps://turkmedya-live.ercdn.net/tv360/tv360.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 7,
+      "name": "360 1080P FHD",
+      "record": "#EXTINF:-1 tvg-id=\"cphtdpl9j70cn3a\" tvg-name=\"360\" tvg-logo=\"https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png\" group-title=\"📺 HEPSİ (370)\",360 1080P FHD\nhttps://turkmedya-live.ercdn.net/tv360/tv360_1080p.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    }
+  ],
+  "replacements": [
+    {
+      "name": "24 TV 1080P FHD",
+      "source_group": "📦 YEDEKLER (150)",
+      "playback_status": "UNVERIFIED",
+      "record": "#EXTINF:-1 tvg-name=\"24 TV (1080P)\" tvg-logo=\"https://i.ibb.co/PhwYjQ7/24tv.png\" group-title=\"📦 YEDEKLER (150)\",24 TV 1080P FHD\nhttps://kanal24-live.lg.mncdn.com/kanal24_turkmedya/live.m3u8"
+    },
+    {
+      "name": "360 1080P FHD",
+      "source_group": "📦 YEDEKLER (150)",
+      "playback_status": "UNVERIFIED",
+      "record": "#EXTINF:-1 tvg-name=\"360 (1080P)\" tvg-logo=\"https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png\" group-title=\"📦 YEDEKLER (150)\",360 1080P FHD\nhttps://360tv-live.lg.mncdn.com/tv360_turkmedya/live.m3u8"
+    }
+  ],
+  "backup_records_unchanged": true
+}
