@@ -61,6 +61,12 @@ jobs:
           inv = report["configured_inventory"]
           assert inv["registered"] == inv["legacy_selected"] + inv["registered_not_selected"]
           assert inv["network_reads"] == 0
+          growth = report["source_growth"]
+          assert growth["verified_new_sources"] == 0 and growth["registry_modified"] is False
+          assert growth["independence_verified"] is False
+          assert sum(growth["catalogue_path_relation_counts"].values()) == report["catalogue_paths_found"]
+          assert sum(growth["registered_project_hint_sizes"].values()) + growth["unresolved_registry_project_hints"] == inv["registered"]
+          print(json.dumps({"source_growth":growth}, ensure_ascii=False))
           successful_trees = sum(row.get("tree_status") in ("METADATA_READ", "PARTIAL_METADATA") for row in report["candidates"])
           summary = {"registered": inv["registered"], "legacy_selected": inv["legacy_selected"],
                      "search_coverage": report["search_coverage"], "metadata_repositories": report["catalogue_repositories"],

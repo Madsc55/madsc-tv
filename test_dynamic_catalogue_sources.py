@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch, MagicMock
 import urllib.error
-from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint
+from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary
 
 
 class DynamicCatalogueTests(unittest.TestCase):
@@ -47,6 +47,33 @@ class DynamicCatalogueTests(unittest.TestCase):
         self.assertEqual(r["turkish_filename_hint_count"], 1)
         self.assertEqual(row["status"], "SOURCE_CANDIDATE_NOT_VERIFIED")
         self.assertIsNone(r["channel_count"])
+
+    def test_project_hint_collapses_raw_and_pages_without_loading_contents(self):
+        self.assertEqual(catalogue_project_hint("https://raw.githubusercontent.com/Owner/TV/main/tr.m3u"),
+                         catalogue_project_hint("https://owner.github.io/tv/languages/tur.m3u"))
+        self.assertEqual(catalogue_project_hint("https://gitlab.com/Team/Sub/TV/-/raw/main/tr.m3u"),
+                         "gitlab:team/sub/tv")
+        self.assertIsNone(catalogue_project_hint("https://owner.github.io/tr.m3u"))
+        self.assertIsNone(catalogue_project_hint("https://other.example/tr.m3u"))
+        self.assertIsNone(catalogue_project_hint("https://u@raw.githubusercontent.com/a/b/main/tr.m3u"))
+
+    def test_source_growth_does_not_count_existing_forks_or_unverified_paths(self):
+        inventory = {"registered": 4, "distinct_catalogue_addresses": 4,
+                     "sources": [{"project_hint": "github:owner/tv"}]*3 + [{"project_hint": None}]}
+        report = {"candidates": [
+            {"platform":"github","repository":"Owner/TV","catalogue_paths":["a.m3u","b.m3u"]},
+            {"platform":"github","repository":"copy/tv","fork_or_mirror_hint":True,"catalogue_paths":["tr.m3u"]},
+            {"platform":"gitlab","repository":"new/tv","catalogue_paths":["tr.m3u","tur.m3u"]}]}
+        s = source_growth_summary(report, inventory)
+        self.assertEqual(s["registered_project_hint_count"],1)
+        self.assertEqual(s["registered_project_hint_sizes"],{"github:owner/tv":3})
+        self.assertEqual(s["remaining_distinct_addresses_to_target"],302)
+        self.assertEqual(s["unresolved_registry_project_hints"],1)
+        self.assertEqual(s["catalogue_path_relation_counts"],{
+            "REGISTERED_PROJECT_HINT":2,"FORK_OR_MIRROR_HINT":1,"UNREGISTERED_REPOSITORY_NOT_VERIFIED":2})
+        self.assertEqual(s["verified_new_sources"],0)
+        self.assertFalse(s["registry_modified"])
+        self.assertFalse(s["independence_verified"])
 
     def test_requires_metadata_endpoints(self):
         for url in ("https://example.com/live.m3u8", "https://api.github.com/repos/a/b/contents/list.m3u",

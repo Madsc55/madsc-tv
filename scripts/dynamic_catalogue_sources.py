@@ -163,6 +163,7 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
                                       "branch": item.get("default_branch", "main"),
                                       "repository_page": ("https://github.com/" if platform == "github" else "https://gitlab.com/") + name,
                                       "query_matches": [], "catalogue_paths": [], "turkish_filename_hints": [],
+                                      "fork_or_mirror_hint": (item.get("fork") is True or bool(item.get("forked_from_project")) or bool(item.get("mirror_url"))),
                                       "status": "SOURCE_CANDIDATE_NOT_VERIFIED"}
                     if query not in repos[key]["query_matches"]:
                         repos[key]["query_matches"].append(query)
@@ -231,6 +232,69 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
             "playlist_modified": False}
 
 
+def catalogue_project_hint(url):
+    """Infer a repository family from public catalogue URL structure.
+    A Pages hosting convention is a hint, not proof of common authorship.
+    Unrecognized hosts are grouped separately, not called independent projects.
+    """
+    parts = urllib.parse.urlsplit(url)
+    host = (parts.hostname or "").casefold()
+    path = [x for x in parts.path.split("/") if x]
+    valid = lambda x: bool(re.fullmatch(r"[A-Za-z0-9_.-]+", x)) and x not in (".", "..")
+    if parts.scheme in ("https", "http") and not parts.username and not parts.password:
+        if host == "raw.githubusercontent.com" and len(path) >= 4 and all(valid(x) for x in path[:2]):
+            return "github:" + "/".join(path[:2]).casefold()
+        if host.endswith(".github.io") and len(path) >= 2:
+            owner = host[:-len(".github.io")]
+            if valid(owner) and valid(path[0]):
+                return "github:" + owner + "/" + path[0].casefold()
+        if host == "gitlab.com" and "-" in path:
+            i = path.index("-")
+            if i >= 2 and path[i+1:i+2] == ["raw"] and len(path) >= i+4 and all(valid(x) for x in path[:i]):
+                return "gitlab:" + "/".join(path[:i]).casefold()
+    return None
+
+
+def source_growth_summary(report, inventory, target=306):
+    """Compare repository identity hints, never download catalogue contents.
+    New paths in a registered project and forks must not inflate the target.
+    No metadata-only candidate is counted as a verified new source.
+    """
+    groups = {}
+    unknown = 0
+    for row in inventory["sources"]:
+        project = row["project_hint"]
+        if project is None:
+            unknown += 1
+        else:
+            groups[project] = groups.get(project, 0) + 1
+    counts = {"REGISTERED_PROJECT_HINT": 0, "FORK_OR_MIRROR_HINT": 0,
+              "UNREGISTERED_REPOSITORY_NOT_VERIFIED": 0}
+    path_counts = dict.fromkeys(counts, 0)
+    for row in report["candidates"]:
+        project = row["platform"] + ":" + row["repository"].casefold()
+        if project in groups:
+            relation = "REGISTERED_PROJECT_HINT"
+        elif row.get("fork_or_mirror_hint") is True:
+            relation = "FORK_OR_MIRROR_HINT"
+        else:
+            relation = "UNREGISTERED_REPOSITORY_NOT_VERIFIED"
+        row["registry_relation"] = relation
+        counts[relation] += 1
+        path_counts[relation] += len(row["catalogue_paths"])
+    return {"target_registered_catalogues": target,
+            "current_registered_catalogues": inventory["registered"],
+            "current_distinct_catalogue_addresses": inventory["distinct_catalogue_addresses"],
+            "remaining_distinct_addresses_to_target": max(0, target - inventory["distinct_catalogue_addresses"]),
+            "registered_project_hint_count": len(groups),
+            "registered_project_hint_sizes": dict(sorted(groups.items())),
+            "unresolved_registry_project_hints": unknown,
+            "repository_relation_counts": counts,
+            "catalogue_path_relation_counts": path_counts,
+            "verified_new_sources": 0, "independence_verified": False,
+            "registry_modified": False}
+
+
 def configured_inventory(source_path):
     """Inspect the existing catalogue registry and selection literals without
     importing or executing the legacy scanner. No network access."""
@@ -261,7 +325,7 @@ def configured_inventory(source_path):
     for name, url in sorted(sources.items()):
         parts = urllib.parse.urlsplit(url)
         # Report source names and hosts only; never retrieve or copy stream URLs.
-        rows.append({"source": name, "host": parts.hostname,
+        rows.append({"source": name, "host": parts.hostname, "project_hint": catalogue_project_hint(url),
                      "legacy_selected": name in selected,
                      "coverage": "LEGACY_SELECTED" if name in selected else "REGISTERED_NOT_SELECTED"})
     return {"registered": len(sources), "distinct_catalogue_addresses": len(set(sources.values())),
@@ -282,6 +346,7 @@ def main():
     report = collect(fetch=partial(read_json, github_token=token or None))
     report["github_authentication"] = "ACTIONS_READ_ONLY" if token else "PUBLIC_UNAUTHENTICATED"
     report["configured_inventory"] = configured_inventory(Path(__file__).resolve().parents[1] / "madsc_akilli_kesif.py")
+    report["source_growth"] = source_growth_summary(report, report["configured_inventory"])
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k not in ("candidates", "errors", "configured_inventory")}, ensure_ascii=False))

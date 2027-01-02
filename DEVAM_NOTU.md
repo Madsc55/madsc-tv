@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — 306 kaynak hedefi ve proje ailesi ayrımı
+- Taslak #84, mevcut adres kaydı/URL tabanlı depo ailesi ipucu, bilinen proje/fork/kayıtsız aday sınıflaması; yeni içerik veya izin doğrulaması yok, kaynak sayısı ve playlist değişmedi. İki yeni fixture, gerçek CI bekleniyor. Önceki 15/15 koşu #53305824155 başarı kayıtlı.
+
 ## 2 Ocak 2027 — Türkçe katalog arama sözlüğü genişletmesi (#84)
 - 9→20 sorgu terimi: TR IPTV M3U/M3U8, Türkiye IPTV, Türkçe TV, Türk kanalları, diaspora/İsveç ve İngilizce karşılıklar. Mevcut 4 GitHub/9 GitLab günlük bütçesi ile tüm terimlerin döngüsel kapsamı ve Türkçe dosya adı aday önceliği test ediliyor. Önceki #53273142661 iki iş başarılı (39 depo /19 dosya adı). Yeni koşu yalnız kamuya açık metadata, yayın/medya/playlist değişmez.
 

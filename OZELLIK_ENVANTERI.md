@@ -57,3 +57,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 2027: #84 gerçek metadata kabulü #53263185229 2/2 başarılı (39 depo, 19 dosya adı, 0 API hatası). Güncel MAIN ile uyum çalışması yalnız taslakta; kanal listesi korunur ve yeni CI beklenir.
 
 - 2 Ocak 16:44: 20 terimli kaynak keşfi, günlük istek sınırları korunarak döngüsel tam sorgu kapsamı ve Türkçe dosya adı önceliği. Taslak #84; yeni gerçek metadata kabulü bekleniyor.
+
+- 2 Ocak 18:00 TSİ #84 taslak: 306 katalog hedefi için kayıt sayısı/depo ailesi ipucunu ayıran salt-okunur büyüme raporu. Bilinen proje/fork/kayıtsız metadata adayları ayrı; bağımsızlık ve yayın doğrulaması yok, registry yazmaz. CI bekleniyor.
