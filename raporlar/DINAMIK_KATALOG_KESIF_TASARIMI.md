@@ -28,3 +28,5 @@ Ağsız gerçek denetim: 8/8 test başarılı; 156 kayıt, 156 farklı katalog a
 2 Ocak 18.32 TSİ: önceki 6/29 tarih örneklemesi #53317655387 gerçek başarılı; kalan 23 kontrol için tek metadata koşusunun tarih bütçesi 30 istek/120s, ortak 300s sürenin içinde. Aday seti SHA256 kayıtlı; tekrarlanan dosyalar tekil, herhangi bir erişim/rate-limit reddi durur. Önceki sonuçla toplanmaz; yeni gerçek kümenin kapsamı ayrı raporlanır. Kaynak/izin/oynatma doğrulanmış sayılmaz. CI bekleniyor.
 
 2 Ocak 18.44 TSİ: artifact 18474400373 köken incelemesi: 24 iptv-org türevi, 1 eski, 4 uygunluğu doğrulanmamış. Açık depo açıklaması upstream beyanı yalnız metadata ipucu; kayıtlı/fork/türev ipuçları ağaç sıralamasında geri alınır, Türkçe adaylara öncelik. Tüm bulunan depolar raporda kalır, bağımsızlık ve aktarım onayı verilmez. İstek bütçeleri aynen. Önceki #53318241550 24/24 başarılı; yeni CI bekleniyor.
+
+2 Ocak 18.54 TSİ: kullanıcı devam dedi; aynı gün tekrar aynı sorgular yerine açık sınırlı query-batch 1, temel sorgu dışında önceki gruptan farklı terimler. İstek sayısı ve erişim reddinden sonra duruş korunur, MAIN veya otomatik zamanlama değişmez. Yeni CI bekleniyor.

@@ -45,7 +45,7 @@ jobs:
         timeout-minutes: 6
         env:
           MADSC_METADATA_GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/dynamic_catalogue_sources.py
+        run: python3 scripts/dynamic_catalogue_sources.py --query-batch 1
       - name: Korunan dosyaları ve gerçek metadata yanıtını doğrula
         shell: bash
         run: |
@@ -56,6 +56,7 @@ jobs:
           from pathlib import Path
           report = json.loads(Path("madsc_kesif/dynamic_catalogue_sources.json").read_text(encoding="utf-8"))
           assert report["scope"] == "public_repository_metadata_only"
+          assert report["query_batch"] == 1
           assert report["playlist_modified"] is False and report["playback_verified"] is False
           assert report["channel_count"] is None
           assert 0 <= report["turkish_character_filename_hint_count"] <= report["turkish_filename_hint_count"] <= report["catalogue_paths_found"]
@@ -76,7 +77,7 @@ jobs:
           print(json.dumps({"file_freshness":freshness}, ensure_ascii=False))
           successful_trees = sum(row.get("tree_status") in ("METADATA_READ", "PARTIAL_METADATA") for row in report["candidates"])
           summary = {"registered": inv["registered"], "legacy_selected": inv["legacy_selected"],
-                     "search_coverage": report["search_coverage"], "metadata_repositories": report["catalogue_repositories"],
+                     "search_coverage": report["search_coverage"], "query_batch":report["query_batch"], "metadata_repositories": report["catalogue_repositories"],
                      "catalogue_paths": report["catalogue_paths_found"], "turkish_filename_hints": report["turkish_filename_hint_count"], "turkish_character_hints": report["turkish_character_filename_hint_count"], "successful_trees": successful_trees,
                      "time_budget_reached": report["time_budget_reached"],
                      "errors": len(report["errors"]), "http_statuses": [e.get("http_status") for e in report["errors"]],

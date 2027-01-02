@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — Aynı gün farklı arama terimi grubu
+- Kullanıcı 18:54 TSİ devam dedi. 33 terimin ilk grubu bugün incelendi; #84 açık sınırlı --query-batch ile ikinci grup, sabit temel terim dışında farklı sorgular; 4/9 arama, 12 ağaç, 30 tarih, ortak süre ve erişim duruşları aynen. Önceki 26/26 #53319713400 başarılı; beş yeni depodan altı dosya adayı, uygun yeni kayıt yok. Yeni CI bekleniyor. Registry ve playlist değişmez.
+
 ## 2 Ocak 2027 — Açık upstream beyanı ile yeni kaynak önceliği
 - Kullanıcı 18:44 TSİ bağımsız kaynak keşfine devam dedi. 29/29 tarih + artifact köken analizinde 24 iptv-org türevi, 1 eski, 4 doğrulanmamış. #84 depo açıklamasında açık 'built/rebuilt/derived from' vb. kayıtlı kaynak beyanları ayrı ipucu; mevcut/proje türevi/fork önceliği düşürülür, Türkçe ad ipuçları öncelik, 12 ağaç/4/9 arama sınırı korunur. Metadata ipucu bağımsızlık/izin kanıtı değildir. Önceki 24/24 #53318241550 başarılı; iki yeni fixture ve CI bekleniyor. Registry ve playlist değişmez.
 

@@ -114,11 +114,13 @@ def safe_catalog_path(path):
     return len(path) <= 200
 
 
-def query_plan(today, budget):
+def query_plan(today, budget, query_batch=0):
     """Cover every rotating term across consecutive days, without raising request limits."""
+    if not isinstance(query_batch, int) or isinstance(query_batch, bool) or not 0 <= query_batch <= 10:
+        raise ValueError("Invalid bounded query batch")
     remainder = QUERIES[1:]
     width = min(budget - 1, len(remainder))
-    start = today.toordinal() * width % len(remainder)
+    start = (today.toordinal() + query_batch) * width % len(remainder)
     return (QUERIES[0],) + tuple(remainder[(start + i) % len(remainder)] for i in range(width))
 
 
@@ -167,7 +169,7 @@ def declared_upstream_hints(description, registered_projects):
     return results
 
 
-def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projects=None):
+def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projects=None, query_batch=0):
     today = today or dt.datetime.now(dt.timezone.utc).date()
     registered_projects = set(registered_projects or ())
     since = (today - dt.timedelta(days=90)).isoformat()
@@ -178,8 +180,8 @@ def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projec
     search_attempts = {"github": 0, "gitlab": 0}
     search_successes = {"github": 0, "gitlab": 0}
     # Keep the baseline on both platforms; rotate all remaining terms within existing budgets.
-    plans = {"github": query_plan(today, MAX_GITHUB_SEARCHES),
-             "gitlab": query_plan(today, MAX_GITLAB_SEARCHES)}
+    plans = {"github": query_plan(today, MAX_GITHUB_SEARCHES, query_batch),
+             "gitlab": query_plan(today, MAX_GITLAB_SEARCHES, query_batch)}
     for query in QUERIES:
         for platform in ("github", "gitlab"):
             if query not in plans[platform]:
@@ -291,7 +293,7 @@ def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projec
                 if getattr(exc, "code", None) in (401, 403, 429):
                     stopped.add(platform)
     return {"checked_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
-            "scope": "public_repository_metadata_only", "lookback_days": 90,
+            "scope": "public_repository_metadata_only", "lookback_days": 90, "query_batch": query_batch,
             "catalogue_repositories": len(rows),
             "catalogue_paths_found": sum(len(x["catalogue_paths"]) for x in rows),
             "turkish_filename_hint_count": sum(len(x["turkish_filename_hints"]) for x in rows),
@@ -493,6 +495,8 @@ def add_file_freshness(report, fetch=read_json, today=None, clock=time.monotonic
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="madsc_kesif/dynamic_catalogue_sources.json")
+    parser.add_argument("--query-batch", type=int, choices=range(11), default=0,
+                        help="Bounded explicit query rotation; no request-budget increase")
     args = parser.parse_args()
     output = Path(args.output)
     if output.name != "dynamic_catalogue_sources.json" or output.parent.name != "madsc_kesif":
@@ -502,7 +506,7 @@ def main():
     fetch = partial(read_json, github_token=token or None)
     inventory = configured_inventory(Path(__file__).resolve().parents[1] / "madsc_akilli_kesif.py")
     known_projects = {row["project_hint"] for row in inventory["sources"] if row["project_hint"]}
-    report = collect(fetch=fetch, registered_projects=known_projects)
+    report = collect(fetch=fetch, registered_projects=known_projects, query_batch=args.query_batch)
     report["github_authentication"] = "ACTIONS_READ_ONLY" if token else "PUBLIC_UNAUTHENTICATED"
     report["configured_inventory"] = inventory
     report["source_growth"] = source_growth_summary(report, report["configured_inventory"])

@@ -199,6 +199,24 @@ class DynamicCatalogueTests(unittest.TestCase):
         self.assertEqual(growth["catalogue_path_relation_counts"]["UNREGISTERED_REPOSITORY_NOT_VERIFIED"],12)
         self.assertEqual(growth["verified_new_sources"],0)
 
+    def test_explicit_query_batch_checks_other_terms_without_raising_budget(self):
+        day=dt.date(2027,1,2)
+        for budget in (MAX_GITHUB_SEARCHES,MAX_GITLAB_SEARCHES):
+            first=query_plan(day,budget,0)
+            second=query_plan(day,budget,1)
+            self.assertEqual(len(first),len(second))
+            self.assertEqual(first[0],second[0])
+            self.assertTrue(set(first[1:]).isdisjoint(second[1:]))
+        self.assertRaises(ValueError,query_plan,day,MAX_GITHUB_SEARCHES,11)
+        calls=[]
+        def fake(url):
+            calls.append(url)
+            return {"items":[]} if "github.com" in url else []
+        r=collect(fake,day,query_batch=1)
+        self.assertEqual(r["query_batch"],1)
+        self.assertEqual(r["search_coverage"]["github"]["selected_queries"],list(query_plan(day,MAX_GITHUB_SEARCHES,1)))
+        self.assertEqual(len(calls),MAX_GITHUB_SEARCHES+MAX_GITLAB_SEARCHES)
+
     def test_requires_metadata_endpoints(self):
         for url in ("https://example.com/live.m3u8", "https://api.github.com/repos/a/b/contents/list.m3u",
                     "http://api.github.com/search/repositories", "https://gitlab.com/api/v4/projects/abc/repository/files/movie.m3u8"):
