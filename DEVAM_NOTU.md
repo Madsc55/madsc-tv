@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — Katalog birebir kopya ayıklama (taslak)
+- 2 Ocak 19:24 TSİ: kullanıcı 306 hedefi için devam istedi. GitHub ağaç sha/GitLab id metadata ile 40/64 hex Git blob eşitlikleri aynı içeriğin kopyası olarak ayrılır; hatalı/eksik/çelişkili veya symlink kimlikleri gruplandırılmaz. Her yol ve dosya güncelliği korunur; farklı blob üst sınırı ile bağımsız kaynak/yayın onayı ayrıdır. 3 yeni ağsız regresyon, açık sorgu grubu 2 (önceki 1 yerine), aynı istek/süre bütçeleri. MAIN, kaynak kayıtları ve playlist değişmez; gerçek CI bekleniyor.
+
 ## 2 Ocak 2027 — Aynı gün farklı arama terimi grubu
 - Kullanıcı 18:54 TSİ devam dedi. 33 terimin ilk grubu bugün incelendi; #84 açık sınırlı --query-batch ile ikinci grup, sabit temel terim dışında farklı sorgular; 4/9 arama, 12 ağaç, 30 tarih, ortak süre ve erişim duruşları aynen. Önceki 26/26 #53319713400 başarılı; beş yeni depodan altı dosya adayı, uygun yeni kayıt yok. Yeni CI bekleniyor. Registry ve playlist değişmez.
 

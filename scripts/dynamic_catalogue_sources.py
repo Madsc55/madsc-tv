@@ -169,6 +169,57 @@ def declared_upstream_hints(description, registered_projects):
     return results
 
 
+def catalogue_blob_identity(entry, platform):
+    """Use only the Git tree's ordinary-file blob ID as an exact-content hint.
+
+    GitHub uses 'sha', GitLab uses 'id'. A missing, invalid, zero or symbolic
+    link ID cannot establish equality. Hash lengths distinguish algorithms.
+    No blob or playlist content is fetched.
+    """
+    if entry.get("type") != "blob" or entry.get("mode") not in (None, "100644", "100755"):
+        return None
+    if platform not in ("github", "gitlab"):
+        return None
+    raw = entry.get("sha" if platform == "github" else "id")
+    if not isinstance(raw, str) or not re.fullmatch(r"(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})", raw):
+        return None
+    if set(raw) == {"0"}:
+        return None
+    return ("git-sha1:" if len(raw) == 40 else "git-sha256:") + raw.lower()
+
+
+def catalogue_content_summary(rows):
+    """Equal valid Git blob IDs identify copies, not independent/authorized sources.
+
+    Retain every path and report its aliases. Unidentified files remain separate
+    provisional candidates; they must never be treated as known distinct content.
+    """
+    groups = {}
+    unknown = 0
+    total = 0
+    for row in rows:
+        for path in row["catalogue_paths"]:
+            total += 1
+            identity = row.get("catalogue_blob_identities", {}).get(path)
+            if identity is None:
+                unknown += 1
+                continue
+            groups.setdefault(identity, []).append({
+                "platform": row["platform"], "repository": row["repository"],
+                "branch": row["branch"], "path": path})
+    aliases = [{"blob_identity": identity, "members": sorted(members, key=lambda x: (
+                    x["platform"], x["repository"].casefold(), x["branch"], x["path"]))}
+               for identity, members in sorted(groups.items()) if len(members) > 1]
+    duplicates = sum(len(group["members"]) - 1 for group in aliases)
+    return {"scope": "git_tree_blob_metadata_only", "candidate_paths": total,
+            "identified_paths": total - unknown, "unidentified_paths": unknown,
+            "known_distinct_blob_ids": len(groups), "exact_duplicate_paths": duplicates,
+            "duplicate_group_count": len(aliases),
+            "distinct_content_upper_bound": len(groups) + unknown,
+            "duplicate_groups": aliases, "independence_verified": False,
+            "source_or_playback_verified": False}
+
+
 def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projects=None, query_batch=0):
     today = today or dt.datetime.now(dt.timezone.utc).date()
     registered_projects = set(registered_projects or ())
@@ -275,10 +326,20 @@ def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projec
                 entries = data.get("tree") if platform == "github" and isinstance(data, dict) else data if platform == "gitlab" else None
                 if not isinstance(entries, list):
                     raise ValueError("Malformed tree")
-                paths = {e["path"] for e in entries if isinstance(e, dict)
-                         and e.get("type") == "blob" and isinstance(e.get("path"), str)
-                         and safe_catalog_path(e["path"])}
+                path_identities = {}
+                for entry in entries:
+                    if (not isinstance(entry, dict) or entry.get("type") != "blob"
+                            or not isinstance(entry.get("path"), str) or not safe_catalog_path(entry["path"])):
+                        continue
+                    path = entry["path"]
+                    identity = catalogue_blob_identity(entry, platform)
+                    # Conflicting or incomplete metadata for one path is ambiguous.
+                    path_identities.setdefault(path, set()).add(identity)
+                paths = set(path_identities)
                 row["catalogue_paths"] = sorted(paths, key=lambda p: (not turkish_filename_hint(p), not turkish_character_hint(p), turkish_fold(p), p))[:MAX_CATALOG_FILES_PER_REPO]
+                row["catalogue_blob_identities"] = {
+                    path: next(iter(path_identities[path])) if len(path_identities[path]) == 1 else None
+                    for path in row["catalogue_paths"]}
                 row["turkish_filename_hints"] = [p for p in row["catalogue_paths"] if turkish_filename_hint(p)]
                 row["turkish_character_hints"] = [p for p in row["catalogue_paths"] if turkish_character_hint(p)]
                 # A maximum-sized GitLab page may have more entries. Never call that exhaustive.
@@ -296,6 +357,7 @@ def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projec
             "scope": "public_repository_metadata_only", "lookback_days": 90, "query_batch": query_batch,
             "catalogue_repositories": len(rows),
             "catalogue_paths_found": sum(len(x["catalogue_paths"]) for x in rows),
+            "catalogue_content_identity": catalogue_content_summary(rows),
             "turkish_filename_hint_count": sum(len(x["turkish_filename_hints"]) for x in rows),
              "turkish_character_filename_hint_count": sum(len(x["turkish_character_hints"]) for x in rows),
             "search_coverage": {p: {"planned": len(plans[p]), "available_queries": len(QUERIES),

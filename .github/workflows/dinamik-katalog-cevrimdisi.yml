@@ -45,7 +45,7 @@ jobs:
         timeout-minutes: 6
         env:
           MADSC_METADATA_GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/dynamic_catalogue_sources.py --query-batch 1
+        run: python3 scripts/dynamic_catalogue_sources.py --query-batch 2
       - name: Korunan dosyaları ve gerçek metadata yanıtını doğrula
         shell: bash
         run: |
@@ -56,10 +56,19 @@ jobs:
           from pathlib import Path
           report = json.loads(Path("madsc_kesif/dynamic_catalogue_sources.json").read_text(encoding="utf-8"))
           assert report["scope"] == "public_repository_metadata_only"
-          assert report["query_batch"] == 1
+          assert report["query_batch"] == 2
           assert report["playlist_modified"] is False and report["playback_verified"] is False
           assert report["channel_count"] is None
           assert 0 <= report["turkish_character_filename_hint_count"] <= report["turkish_filename_hint_count"] <= report["catalogue_paths_found"]
+          identity = report["catalogue_content_identity"]
+          assert identity["candidate_paths"] == report["catalogue_paths_found"]
+          assert identity["identified_paths"] + identity["unidentified_paths"] == identity["candidate_paths"]
+          assert identity["known_distinct_blob_ids"] + identity["exact_duplicate_paths"] == identity["identified_paths"]
+          assert identity["distinct_content_upper_bound"] == identity["candidate_paths"] - identity["exact_duplicate_paths"]
+          assert identity["exact_duplicate_paths"] == sum(len(g["members"])-1 for g in identity["duplicate_groups"])
+          assert identity["duplicate_group_count"] == len(identity["duplicate_groups"])
+          assert identity["independence_verified"] is False and identity["source_or_playback_verified"] is False
+          print(json.dumps({"catalogue_content_identity":{k:v for k,v in identity.items() if k != "duplicate_groups"}}, ensure_ascii=False))
           inv = report["configured_inventory"]
           assert inv["registered"] == inv["legacy_selected"] + inv["registered_not_selected"]
           assert inv["network_reads"] == 0

@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch, MagicMock
 import urllib.error
-from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary, turkish_fold, turkish_character_hint, metadata_date, add_file_freshness, MAX_FILE_HISTORY_REQUESTS, declared_upstream_hints
+from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary, turkish_fold, turkish_character_hint, metadata_date, add_file_freshness, MAX_FILE_HISTORY_REQUESTS, declared_upstream_hints, catalogue_blob_identity, catalogue_content_summary
 
 
 class DynamicCatalogueTests(unittest.TestCase):
@@ -216,6 +216,64 @@ class DynamicCatalogueTests(unittest.TestCase):
         self.assertEqual(r["query_batch"],1)
         self.assertEqual(r["search_coverage"]["github"]["selected_queries"],list(query_plan(day,MAX_GITHUB_SEARCHES,1)))
         self.assertEqual(len(calls),MAX_GITHUB_SEARCHES+MAX_GITLAB_SEARCHES)
+
+    def test_blob_identity_validates_git_metadata_only(self):
+        for platform, field in (("github", "sha"), ("gitlab", "id")):
+            for length, prefix in ((40, "git-sha1:"), (64, "git-sha256:")):
+                entry = {"type":"blob", "mode":"100644", field:"A" * length}
+                self.assertEqual(catalogue_blob_identity(entry, platform), prefix + "a" * length)
+            for bad in (None, "", "a" * 39, "g" * 40, "0" * 40, 123):
+                self.assertIsNone(catalogue_blob_identity({"type":"blob", field:bad}, platform))
+            self.assertIsNone(catalogue_blob_identity({"type":"blob", "mode":"120000", field:"a" * 40}, platform))
+            self.assertIsNone(catalogue_blob_identity({"type":"tree", field:"a" * 40}, platform))
+
+    def test_collect_reports_exact_blob_duplicates_across_extensions_and_repos(self):
+        def fake(url):
+            if "/git/trees/" in url:
+                return {"tree":[{"type":"blob","path":"TR.m3u","sha":"a"*40},
+                                {"type":"blob","path":"TR.m3u8","sha":"a"*40},
+                                {"type":"blob","path":"other.m3u","sha":"b"*40},
+                                {"type":"blob","path":"unknown.m3u","sha":"bad"}]}
+            if "/repository/tree?" in url:
+                return [{"type":"blob","path":"turk.m3u","id":"a"*40},
+                        {"type":"blob","path":"turk2.m3u","id":"a"*64},
+                        {"type":"blob","path":"unknown.m3u"}]
+            if "github.com" in url:
+                return {"items":[{"full_name":"sample/tr","private":False,"pushed_at":"2027-01-02","default_branch":"main"}]}
+            return [{"path_with_namespace":"sample/turk","visibility":"public","last_activity_at":"2027-01-02",
+                     "default_branch":"main"}]
+        report = collect(fake, dt.date(2027,1,2))
+        summary = report["catalogue_content_identity"]
+        self.assertEqual(report["catalogue_paths_found"], 7)
+        self.assertEqual(summary["identified_paths"],5)
+        self.assertEqual(summary["unidentified_paths"],2)
+        self.assertEqual(summary["known_distinct_blob_ids"],3)
+        self.assertEqual(summary["exact_duplicate_paths"],2)
+        self.assertEqual(summary["duplicate_group_count"],1)
+        self.assertEqual(summary["distinct_content_upper_bound"],5)
+        self.assertEqual(len(summary["duplicate_groups"][0]["members"]),3)
+        self.assertFalse(summary["independence_verified"])
+        self.assertFalse(report["playback_verified"])
+
+    def test_conflicting_same_path_blob_ids_are_not_merged(self):
+        def fake(url):
+            if "/git/trees/" in url:
+                return {"tree":[{"type":"blob","path":"TR.m3u","sha":"a"*40},
+                                {"type":"blob","path":"TR.m3u","sha":"b"*40},
+                                {"type":"blob","path":"TR.m3u8","sha":"a"*40},
+                                {"type":"blob","path":"other.m3u","sha":"a"*40,"mode":"120000"},
+                                {"type":"blob","path":"unknown.m3u"}]}
+            if "github.com" in url:
+                return {"items":[{"full_name":"sample/tr","private":False,"pushed_at":"2027-01-02",
+                                  "default_branch":"main"}]}
+            return []
+        r = collect(fake,dt.date(2027,1,2))
+        s = r["catalogue_content_identity"]
+        self.assertEqual(s["candidate_paths"],4)
+        self.assertEqual(s["unidentified_paths"],3)
+        self.assertEqual(s["exact_duplicate_paths"],0)
+        self.assertEqual(s["distinct_content_upper_bound"],4)
+        self.assertIsNone(r["candidates"][0]["catalogue_blob_identities"]["TR.m3u"])
 
     def test_requires_metadata_endpoints(self):
         for url in ("https://example.com/live.m3u8", "https://api.github.com/repos/a/b/contents/list.m3u",

@@ -69,3 +69,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 18.44 TSİ #84: mevcut upstream beyanı, fork ve bilinen depo ailelerini ayrı gösterip diğer Türkçe adayları ağaç bütçesinde önceliklendirir. CI bekleniyor.
 
 - 2 Ocak 18.54 TSİ #84: --query-batch 0..10 açık arama rotasyonu; ayrı PR denetimi ikinci grup ile aynı bütçeleri korur. CI bekleniyor.
+
+- 2 Ocak 19:24 TSİ: kullanıcı 306 hedefi için devam istedi. GitHub ağaç sha/GitLab id metadata ile 40/64 hex Git blob eşitlikleri aynı içeriğin kopyası olarak ayrılır; hatalı/eksik/çelişkili veya symlink kimlikleri gruplandırılmaz. Her yol ve dosya güncelliği korunur; farklı blob üst sınırı ile bağımsız kaynak/yayın onayı ayrıdır. 3 yeni ağsız regresyon, açık sorgu grubu 2 (önceki 1 yerine), aynı istek/süre bütçeleri. MAIN, kaynak kayıtları ve playlist değişmez; gerçek CI bekleniyor.
