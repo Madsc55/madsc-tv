@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "observed_at": "2027-01-02T11:59:38+03:00",
+  "observation_source": "user_device_screenshots_red_cross",
+  "approval_at": "2027-01-02T11:59:38+03:00",
+  "previous_commit": "042b2919d4ddb2884932267166bdde1e1f72c9de",
+  "previous_playlist_blob": "2f02e42364ad916370bed9d2303e4f5649589396",
+  "category": "YEDEKLER",
+  "scope": "exact 10 red-crossed entries (both GRT, first of two KANAL 7 only); green second KANAL 7 and other alternatives preserved",
+  "records": [
+    {
+      "position": 13,
+      "name": "EURO 90 TV",
+      "record": "#EXTINF:-1 tvg-name=\"EURO 90 TV\" tvg-logo=\"https://i.imgur.com/91u1yrQ.png\" group-title=\"📦 YEDEKLER (132)\",EURO 90 TV\nhttps://ssl4.radyotvonline.com/e90tv/e90tvlive/playlist.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 14,
+      "name": "FLASH HABER 1080P FHD",
+      "record": "#EXTINF:-1 tvg-name=\"FLASH HABER\" tvg-logo=\"https://d3ckc0u56niq67.cloudfront.net/conf/images/flash_haber_L5U.png\" group-title=\"📦 YEDEKLER (132)\",FLASH HABER 1080P FHD\nhttps://flashhaber-live.ercdn.net/flashhaber/flashhaber_1080p.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 15,
+      "name": "FLASH HABER HD",
+      "record": "#EXTINF:-1 tvg-name=\"FLASH HABER HD\" tvg-logo=\"https://d3ckc0u56niq67.cloudfront.net/conf/images/flash_haber_L5U.png\" group-title=\"📦 YEDEKLER (132)\",FLASH HABER HD\nhttps://stream.guventechnology.com:19360/flashtv/flashtv.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 16,
+      "name": "FLASH TV",
+      "record": "#EXTINF:-1 tvg-name=\"FLASH TV\" tvg-logo=\"https://i.ibb.co/8cP5NzX/flash-haber.png\" group-title=\"📦 YEDEKLER (132)\",FLASH TV\nhttps://www.guventechnology.com:19360/flashtv/flashtv.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 17,
+      "name": "GRT",
+      "record": "#EXTINF:-1 tvg-name=\"GRT\" tvg-logo=\"https://i.imgur.com/eRR0gkC.png\" group-title=\"📦 YEDEKLER (132)\",GRT\nhttps://waw2.artiyerelmedya.net/grt/bant1/chunks.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 18,
+      "name": "GRT",
+      "record": "#EXTINF:-1 tvg-name=\"GRT\" tvg-logo=\"https://i.imgur.com/eRR0gkC.png\" group-title=\"📦 YEDEKLER (132)\",GRT\nhttps://live.artidijitalmedya.com/artidijital_grt/grt1/playlist.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 21,
+      "name": "GZT TV",
+      "record": "#EXTINF:-1 tvg-name=\"GZT TV\" tvg-logo=\"https://gzttv.tr/logo.png\" group-title=\"📦 YEDEKLER (132)\",GZT TV\nhttps://gzttv-live.lg.mncdn.com/gzttv/gzttv/playlist.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 25,
+      "name": "HUNAT TV",
+      "record": "#EXTINF:-1 tvg-name=\"HUNAT TV\" tvg-logo=\"https://i.imgur.com/NrxHGnb.png\" group-title=\"📦 YEDEKLER (132)\",HUNAT TV\nhttps://59cba4d34b678.streamlock.net/canlitv/hunattv/playlist.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 27,
+      "name": "İSTANBUL SES TV",
+      "record": "#EXTINF:-1 tvg-name=\"İSTANBUL SES TV\" tvg-logo=\"https://istanbulsestv.com.tr/logos/istanbulsestv.com.tr.png\" group-title=\"📦 YEDEKLER (132)\",İSTANBUL SES TV\nhttps://api-tv38.yayin.com.tr/istanbulsestv/index.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    },
+    {
+      "position": 29,
+      "name": "KANAL 7",
+      "record": "#EXTINF:-1 tvg-name=\"KANAL 7\" tvg-logo=\"https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/kanal-7-tr.png\" group-title=\"📦 YEDEKLER (132)\",KANAL 7\nhttps://live.kanal7.com/live/kanal7LiveDesktop/index.m3u8",
+      "status": "OWNER_REPORTED_NOT_WORKING"
+    }
+  ]
+}
