@@ -1,3 +1,7 @@
+## 2 Ocak 2027 — K5 rapor dosyası ve 92 kayıt bütünlüğü
+- Önceki gerçek K1 #53300580715: 19/19 paket, 26/26 kısmi kanıt, 0/26 gerçek runtime ve 0/92 eşdeğerlik. K5 rapor aktarımında manifest dosyası ön kontrolden geçmeden yazılıyordu; symlink, eski manifest ve klasör çakışması artık tüm rapor yazımlarından önce reddedilir. Birebir tekrar dosya yazmaz; yeni dosyalar exclusive oluşturulur. Ağsız regresyonlar eklendi.
+- 92 davranış kanıtı kapısı geçersiz envanterde kısmi PASS sayabiliyor ve açık null kaydı eksik sayıyordu. Geçersiz/tekrar/boş/yol içeren veya eksik envanter hiçbir adayı kabul etmez; açık null reddedilir. K5 davranış kapısı testleri mevcut K1 çevrimdışı kabulüne eklendi. MAIN playlist, arşiv ve workflow değişmez; gerçek K5 kabulü halen açık. Yeni GitHub CI bekleniyor.
+
 ## 2 Ocak 2027 — IBO aday kimliği ve tarihsel kullanıcı karar kanıtı
 - IBO inceleme kuyruğu aynı URL özeti ve aynı ad taşıyan farklı kanal kimliklerini yanlışlıkla tek aday sayıyordu. Artık ayrı kimlikler, farklı adlar/çözünürlük etiketleri ve URL'ler korunur; eksik ad/URL özeti ile birleştirme yapılmaz. Aynı tam anahtarın tekrarı ayıklanır, kullanıcı onayı bekleyen adaylar kesin onaylanmaz. Ağsız test kümesine bağlandı.
 - Kural 8 için gerçek tarihi `madsc_kesif/kullanici_ibo_kararlari_2026-10-11.json` dosyasındaki dört ayrı olumlu ad kaydı kısmi kanıt olarak sayılır. Ad düzeyindeki tarihsel kayıt güncel URL/cihaz veya üretim uygulaması kanıtı değildir; gerçek kabul hâlâ kapalı. MAIN/playlist/arşiv değişmedi. Önceki #53291997380 18/18 başarılı; yeni K1 sonucu bekleniyor.

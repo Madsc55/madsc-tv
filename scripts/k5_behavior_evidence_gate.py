@@ -17,8 +17,13 @@ def validate(matrix, evidence):
         rows = list(csv.DictReader(f))
     names = [r["legacy_workflow"] for r in rows]
     errors = []
-    if len(names) != 92 or len(set(names)) != 92:
-        errors.append("Expected exactly 92 unique legacy workflows")
+    if (len(names) != 92 or len(set(names)) != 92
+            or any(not isinstance(n, str) or not n.strip() or Path(n).name != n
+                   or Path(n).suffix not in (".yml", ".yaml") for n in names)):
+        errors.append("Expected exactly 92 unique legacy workflow filenames")
+        return {"inventory_total": len(names), "evidence_submitted": len(evidence),
+                "evidence_complete_pass_count": 0, "accepted_candidates": [],
+                "errors": errors, "production_parity_verified": False}
     if not all(isinstance(key, str) for key in evidence):
         errors.append("Evidence keys must be workflow filenames")
         return {"inventory_total": len(names), "evidence_submitted": len(evidence),
@@ -30,10 +35,11 @@ def validate(matrix, evidence):
     accepted = []
     for row in rows:
         name = row["legacy_workflow"]
-        record = evidence.get(name)
+        if name not in evidence:
+            continue
+        record = evidence[name]
         if not isinstance(record, dict):
-            if record is not None:
-                errors.append(name + ": evidence entry must be an object")
+            errors.append(name + ": evidence entry must be an object")
             continue
         if any(not isinstance(record.get(key), str) or not record[key].strip() for key in REQUIRED):
             errors.append(name + ": incomplete behavior evidence")

@@ -123,21 +123,32 @@ def collect_reports(folders, sources, output, run_id, head):
     manifest['files'].append({'path': 'ana_liste_saglik_kosu_kaniti.json',
                               'sha256': digest(planned['ana_liste_saglik_kosu_kaniti.json']),
                               'category': 'K3', 'derived_from': 'ana_liste_saglik_teknik_sonuc.json'})
+    # The provenance manifest is itself a protected destination. Include it
+    # in the preflight before writing any imported evidence.
+    manifest_bytes = (json.dumps(manifest, indent=2) + '\n').encode('utf-8')
+    report_count = len(planned)
+    planned['kategori_kanit_aktarimi.json'] = manifest_bytes
     # Validate ALL source files and destination collisions before the first write.
     for name, content in planned.items():
         destination = output / name
         if destination.is_symlink() or any(parent.is_symlink() for parent in destination.parents):
             raise ValueError('Unsafe report destination')
-        if destination.exists() and destination.read_bytes() != content:
+        if destination.exists() and (not destination.is_file() or destination.read_bytes() != content):
             raise ValueError('Existing report differs; refusing overwrite: ' + name)
     output.mkdir(parents=True, exist_ok=True)
     for name, content in planned.items():
         destination = output / name
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes(content)
-    (output / 'kategori_kanit_aktarimi.json').write_text(json.dumps(manifest, indent=2) + '\n')
+        # An identical retry is a no-op; exclusive creation avoids clobbering
+        # a file that appears after preflight.
+        if destination.exists():
+            if destination.is_symlink() or destination.read_bytes() != content:
+                raise ValueError('Report destination changed after preflight: ' + name)
+            continue
+        with destination.open('xb') as f:
+            f.write(content)
     print(json.dumps({'verified_categories': 4, 'report_count': len(SPECS['K1'][1]) + len(SPECS['K2'][1]) + len(SPECS['K3'][1]) + len(SPECS['K4'][1]),
-                      'copied_and_derived_files': len(planned), 'source_run_id': run_id,
+                      'copied_and_derived_files': report_count, 'source_run_id': run_id,
                       'overall_run_verified': False}))
     return manifest
 

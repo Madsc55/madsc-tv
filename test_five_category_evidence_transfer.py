@@ -112,6 +112,46 @@ class EvidenceTransferTests(unittest.TestCase):
             self.assertEqual(protected.read_bytes(), before)
             self.assertEqual(len(list(output.iterdir())), 1)
 
+    def test_manifest_symlink_or_existing_collision_rejected_before_copy(self):
+        for kind in ('symlink', 'dangling_symlink', 'stale_file', 'directory'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                folders, sources = make_sources(root)
+                output = root / 'out'
+                output.mkdir()
+                external = root / 'external.json'
+                manifest = output / 'kategori_kanit_aktarimi.json'
+                if kind == 'symlink':
+                    external.write_text('{"keep":true}')
+                    manifest.symlink_to(external)
+                elif kind == 'dangling_symlink':
+                    manifest.symlink_to(external)
+                elif kind == 'stale_file':
+                    manifest.write_text('{"old":true}')
+                else:
+                    manifest.mkdir()
+                with self.assertRaises(ValueError):
+                    evidence.collect_reports(folders, sources, output, '1', HEAD)
+                self.assertEqual(list(output.iterdir()), [manifest])
+                if kind == 'symlink':
+                    self.assertEqual(external.read_text(), '{"keep":true}')
+                elif kind == 'dangling_symlink':
+                    self.assertFalse(external.exists())
+                elif kind == 'stale_file':
+                    self.assertEqual(manifest.read_text(), '{"old":true}')
+
+    def test_identical_retry_does_not_rewrite_imported_reports(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folders, sources = make_sources(root)
+            output = root / 'out'
+            with contextlib.redirect_stdout(io.StringIO()):
+                evidence.collect_reports(folders, sources, output, '1', HEAD)
+                with patch.object(Path, 'write_bytes', side_effect=AssertionError('unexpected rewrite')), \
+                     patch.object(Path, 'write_text', side_effect=AssertionError('unexpected rewrite')):
+                    evidence.collect_reports(folders, sources, output, '1', HEAD)
+
     def test_imported_evidence_mutation_fails_verification(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -107,3 +107,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 2027 #85: K1 aday kanıt eşleştirmesinde 25/26 kural kısmi kapsama, kural 8 açık; çift/eksik/ek numaralı belge reddi, ağsız regresyon. Gerçek uygulama kabulü 0/26 ve 0/92; GitHub sonucu DEVAM_NOTU/PR kaydından izlenir.
 
 - 2 Ocak 2027: IBO inceleme kuyruğunda isim + URL özeti + kanal kimliği bazlı tekrar ayrımı; tarihsel IBO olumlu isim kararı ayrı kısmi kanıt olarak denetlenir. Gerçek cihaz/üretim doğrulaması değildir. Yeni ağsız K1 testi bekleniyor.
+
+- 2 Ocak 2027: K5 aktarım manifesti ön kontrolü, birebir yeniden yazmama ve 92 eşdeğerlik envanteri/geçersiz kanıt regresyonu. K1 çevrimdışı kabulüne dahil; gerçek GitHub sonucu bekleniyor, üretimde onay verilmedi.
