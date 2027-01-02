@@ -168,6 +168,11 @@ def main():
         print("::error title=Envanter denetimi::{}: {}".format(issue["audit"], issue["error"]))
     if not all(row["passed"] for row in report["test_suites"]) or report.get("audit_errors"):
         return 1
+    # A clean offline regression suite is not enough when the security inventory
+    # reports missing explicit permissions or critical ungated writes.
+    if report.get("static_security_clean") is not True:
+        print("::error title=Statik guvenlik denetimi::Kritik koruma veya izin kontrolu basarisiz")
+        return 1
     if args.require_full_acceptance and not report["acceptance_complete"]:
         return 2
     return 0

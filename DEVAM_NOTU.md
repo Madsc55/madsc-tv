@@ -1,3 +1,7 @@
+## 2 Ocak 2027 — K1 statik güvenlik çıkış kodu regresyonu (#85)
+- Önceki #53275591608 gerçek salt-okunur K1 koşusu 18/18 paket başarılı, protected snapshot temiz; 26 gerçek kural ve 92 davranış kanıtı hâlâ 0/26 ve 0/92.
+- Açık: `acceptance_26_92.py` normal CLI çalıştırmasında tüm unit testler başarılı olsa bile kritik korumasız yazma veya eksik explicit izin tespitinde `static_security_clean=false` üretiyor ancak 0 çıkış kodu veriyordu. Artık normal CLI da statik güvenlik negatif/eksikse 1 döndürür. Gerçek runtime eksikliği tam kabul modunda 2 olarak kalır. Dört ağsız fixture senaryosu, GitHub sonucu bekleniyor. Hiçbir playlist, workflow veya gerçek medya testi değişmedi.
+
 ## 2 Ocak 2027 — K5 kanıt regresyonunu mevcut K1 ağsız CI'a bağlama (#85)
 - Kategori kanıt aktarımı testleri daha önce yalnız K5 tam zincirinde çalışıyordu; güvenlik nedeniyle zincir durduğunda gerçek GitHub regresyon kanıtı alınamıyordu. Mevcut salt-okunur `scripts/acceptance_26_92.py` kök test kümesine `test_five_category_evidence_transfer` eklendi, CI kapsamı regresyon testi eklendi. Yeni workflow yok, canlı keşif/test yok; 26/92 kabul kapıları aynen. #85 izole dalında mevcut K1 CI sonucu bekleniyor.
 
