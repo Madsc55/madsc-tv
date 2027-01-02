@@ -40,6 +40,11 @@ jobs:
           python-version: '3.12'
       - name: Görüntü işleme araçlarını kur
         run: python -m pip install Pillow cairosvg
+      - name: Dinamik katalog metadata testleri
+        run: python3 -m unittest -v test_dynamic_catalogue_sources.py
+      - name: Güncel Türkçe katalog depolarını salt-okunur keşfet
+        timeout-minutes: 8
+        run: python3 scripts/dynamic_catalogue_sources.py
       - name: YouTube resmi canli yayin adaylarini salt-okunur kesfet
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}

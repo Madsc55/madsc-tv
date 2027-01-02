@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Read-only discovery of public Turkish-TV catalogue repository metadata.
+
+This does not retrieve playlists, stream manifests, media, tokens, or channel
+addresses. A catalogue candidate is not publisher permission or playback proof.
+"""
+import argparse
+import datetime as dt
+import json
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+QUERIES = (
+    "iptv turkey", "iptv turkiye", "iptv türkçe", "m3u türk",
+    "turkish tv playlist", "türk tv almanya", "türkçe tv kktc",
+)
+MAX_REPOS_PER_QUERY = 20
+MAX_GITHUB_TREES = 24
+MAX_CATALOG_FILES_PER_REPO = 20
+UA = "MADSC-TV public catalogue metadata discovery"
+DENIED = re.compile(r"(^|[/ _.-])(radio|radyo|vod|movies?|adult|xxx|premium|xtream|cccam|iptv-?panel|mac-?portal)([/ _.-]|$)", re.I)
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def read_json(url):
+    """Allow only documented public repository metadata API endpoints."""
+    parts = urllib.parse.urlsplit(url)
+    allowed = (
+        parts.netloc == "api.github.com"
+        and (parts.path == "/search/repositories"
+             or re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/git/trees/[A-Za-z0-9_.%/-]+", parts.path))
+        or parts.netloc == "gitlab.com" and parts.path == "/api/v4/projects"
+    )
+    if parts.scheme != "https" or not allowed:
+        raise ValueError("Metadata endpoint not permitted")
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    # No auth, no retry loop, and no stream or file content retrieval.
+    with urllib.request.build_opener(NoRedirect()).open(req, timeout=12) as response:
+        if urllib.parse.urlsplit(response.geturl()).netloc != parts.netloc:
+            raise ValueError("Unexpected metadata redirect")
+        raw = response.read(2_000_001)
+        if len(raw) > 2_000_000:
+            raise ValueError("Metadata response too large")
+        return json.loads(raw)
+
+
+def safe_catalog_path(path):
+    path = str(path)
+    lower = path.lower()
+    if not lower.endswith((".m3u", ".m3u8")):
+        return False
+    if path.startswith("/") or ".." in path.split("/") or DENIED.search(path):
+        return False
+    # Individual generated stream manifests are not catalogues.
+    if lower.startswith(("streams/", "segments/")):
+        return False
+    return len(path) <= 200
+
+
+def collect(fetch=read_json, today=None):
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    since = (today - dt.timedelta(days=90)).isoformat()
+    repos = {}
+    errors = []
+    stopped = set()
+    for query in QUERIES:
+        for platform in ("github", "gitlab"):
+            if platform in stopped:
+                continue
+            if platform == "github":
+                url = "https://api.github.com/search/repositories?" + urllib.parse.urlencode(
+                    {"q": query + " pushed:>=" + since, "sort": "updated", "order": "desc",
+                     "per_page": MAX_REPOS_PER_QUERY}
+                )
+            else:
+                url = "https://gitlab.com/api/v4/projects?" + urllib.parse.urlencode(
+                    {"search": query, "visibility": "public", "order_by": "last_activity_at",
+                     "sort": "desc", "per_page": MAX_REPOS_PER_QUERY}
+                )
+            try:
+                data = fetch(url)
+                items = data.get("items", []) if platform == "github" else data
+                if not isinstance(items, list):
+                    raise ValueError("Malformed repository response")
+                for item in items[:MAX_REPOS_PER_QUERY]:
+                    if not isinstance(item, dict):
+                        continue
+                    if item.get("private") or item.get("archived") or item.get("visibility", "public") != "public":
+                        continue
+                    name = item.get("full_name") if platform == "github" else item.get("path_with_namespace")
+                    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+", name):
+                        continue
+                    if any(part in (".", "..") for part in name.split("/")) or DENIED.search(name):
+                        continue
+                    stamp = item.get("pushed_at") if platform == "github" else item.get("last_activity_at")
+                    if not isinstance(stamp, str) or stamp[:10] < since:
+                        continue
+                    key = (platform, name.casefold())
+                    if key not in repos:
+                        repos[key] = {"platform": platform, "repository": name, "updated": stamp,
+                                      "branch": item.get("default_branch", "main"),
+                                      "repository_page": ("https://github.com/" if platform == "github" else "https://gitlab.com/") + name,
+                                      "query_matches": [], "catalogue_paths": [],
+                                      "status": "SOURCE_CANDIDATE_NOT_VERIFIED"}
+                    if query not in repos[key]["query_matches"]:
+                        repos[key]["query_matches"].append(query)
+            except (urllib.error.HTTPError, urllib.error.URLError, ValueError, TypeError) as exc:
+                errors.append({"platform": platform, "query": query, "error": type(exc).__name__,
+                               "http_status": getattr(exc, "code", None)})
+                if getattr(exc, "code", None) in (401, 403, 429):
+                    stopped.add(platform)
+    rows = sorted(repos.values(), key=lambda x: (x["updated"], x["repository"]), reverse=True)
+    if "github" not in stopped:
+        for row in [r for r in rows if r["platform"] == "github"][:MAX_GITHUB_TREES]:
+            branch = row["branch"]
+            if not isinstance(branch, str) or not branch or len(branch) > 128:
+                continue
+            url = "https://api.github.com/repos/" + row["repository"] + "/git/trees/" + urllib.parse.quote(branch, safe="") + "?recursive=1"
+            try:
+                data = fetch(url)
+                if not isinstance(data, dict) or not isinstance(data.get("tree"), list):
+                    raise ValueError("Malformed tree")
+                paths = {e["path"] for e in data["tree"] if isinstance(e, dict)
+                         and e.get("type") == "blob" and isinstance(e.get("path"), str)
+                         and safe_catalog_path(e["path"])}
+                row["catalogue_paths"] = sorted(paths)[:MAX_CATALOG_FILES_PER_REPO]
+                row["tree_truncated"] = bool(data.get("truncated"))
+            except (urllib.error.HTTPError, urllib.error.URLError, ValueError, TypeError) as exc:
+                row["tree_status"] = type(exc).__name__
+                if getattr(exc, "code", None) in (401, 403, 429):
+                    break
+    return {"checked_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+            "scope": "public_repository_metadata_only", "lookback_days": 90,
+            "catalogue_repositories": len(rows),
+            "catalogue_paths_found": sum(len(x["catalogue_paths"]) for x in rows),
+            "candidates": rows, "errors": errors,
+            "channel_count": None, "playback_verified": False,
+            "playlist_modified": False}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", default="madsc_kesif/dynamic_catalogue_sources.json")
+    args = parser.parse_args()
+    output = Path(args.output)
+    if output.name != "dynamic_catalogue_sources.json" or output.parent.name != "madsc_kesif":
+        parser.error("Output must be madsc_kesif/dynamic_catalogue_sources.json")
+    report = collect()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in report.items() if k not in ("candidates", "errors")}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
