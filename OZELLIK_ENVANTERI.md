@@ -51,3 +51,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 2027, taslak #84: dinamik GitHub/GitLab kamuya açık katalog dosya adı metadata keşfi ve 156 kayıt envanteri (`scripts/dynamic_catalogue_sources.py`). Önceki 8/8 ağsız test ve PR CI #53226511990 başarılı; genişletilmiş 11/11 yerel test başarılı, yeni PR CI bekleniyor. MAIN'e alınmadı; katalog içeriği veya yayın/oynatma doğrulaması değildir.
 
 - 2 Ocak 2027 08:00: #84 bağımsız gerçek metadata kabul işi eklendi. Önceki 11/11 ağsız test PR CI #53239035711 başarılı. Birleşik canlı keşif workflow dosyası MAIN ile birebir aynı; gerçek metadata koşusu bekleniyor.
+
+- 2 Ocak 2027: #84 önceki gerçek kabul #53251692134 başarısız (47 depo, 0 dosya adı). Salt-okunur public metadata ve sınırlı sorgu bütçesi 13/13 ağsız testle geliştirildi; yeni CI bekleniyor. MAIN canlı keşif workflow dosyası değişmedi.

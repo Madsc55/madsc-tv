@@ -2,8 +2,9 @@ import datetime as dt
 import tempfile
 from pathlib import Path
 import unittest
+from unittest.mock import patch, MagicMock
 import urllib.error
-from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS
+from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES
 
 
 class DynamicCatalogueTests(unittest.TestCase):
@@ -93,7 +94,7 @@ class DynamicCatalogueTests(unittest.TestCase):
             raise TimeoutError("timed out")
         r = collect(fake, dt.date(2027, 1, 2))
         self.assertEqual(r["catalogue_repositories"], 0)
-        self.assertEqual(len(r["errors"]), len(QUERIES)*2)
+        self.assertEqual(len(r["errors"]), len(QUERIES)+MAX_GITHUB_SEARCHES)
         self.assertEqual({row["error"] for row in r["errors"]}, {"ValueError", "TimeoutError"})
 
     def test_gitlab_tree_limit_and_rate_stop(self):
@@ -119,7 +120,7 @@ class DynamicCatalogueTests(unittest.TestCase):
                 return {"items": []}
             if "/repository/tree?" in url:
                 return [{"type": "blob", "path": "TR.m3u"}] * 100
-            return [{"path_with_namespace": "demo/turk", "last_activity_at": "2027-01-01"}]
+            return [{"path_with_namespace": "demo/turk", "last_activity_at": "2027-01-01", "visibility": "public"}]
         result = collect(fake, dt.date(2027, 1, 2))
         self.assertEqual(result["candidates"][0]["tree_status"], "PARTIAL_METADATA")
         self.assertEqual(result["catalogue_paths_found"], 1)
@@ -133,6 +134,42 @@ class DynamicCatalogueTests(unittest.TestCase):
         result = collect(fake, dt.date(2027, 1, 2), clock=lambda: next(ticks))
         self.assertEqual(len(calls), 1)
         self.assertTrue(result["time_budget_reached"])
+
+    def test_token_only_to_public_github_metadata(self):
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.read.return_value = b'{}'
+        gh = "https://api.github.com/search/repositories?q=iptv+is%3Apublic"
+        gl = "https://gitlab.com/api/v4/projects?search=iptv"
+        with patch("scripts.dynamic_catalogue_sources.urllib.request.build_opener") as opener:
+            opener.return_value.open.return_value = response
+            response.geturl.return_value = gh
+            read_json(gh, github_token="synthetic-token")
+            req = opener.return_value.open.call_args.args[0]
+            self.assertEqual(req.get_header("Authorization"), "Bearer synthetic-token")
+            response.geturl.return_value = gl
+            read_json(gl, github_token="synthetic-token")
+            req = opener.return_value.open.call_args.args[0]
+            self.assertIsNone(req.get_header("Authorization"))
+            with self.assertRaises(ValueError):
+                read_json("https://api.github.com/search/repositories?q=iptv", github_token="synthetic-token")
+
+    def test_public_only_and_search_budget(self):
+        calls = []
+        def fake(url):
+            if "github.com" in url:
+                if "/git/trees/" in url:
+                    return {"tree": [{"type": "blob", "path": "TR.m3u"}]}
+                calls.append(url)
+                return {"items": [{"full_name": "demo/private", "private": True, "pushed_at": "2027-01-01"},
+                                  {"full_name": "demo/unknown", "pushed_at": "2027-01-01"},
+                                  {"full_name": "demo/public", "private": False, "pushed_at": "2027-01-01"}]}
+            return []
+        out = collect(fake, dt.date(2027, 1, 2))
+        self.assertEqual(len(calls), MAX_GITHUB_SEARCHES)
+        self.assertEqual(out["catalogue_repositories"], 1)
+        self.assertEqual(out["catalogue_paths_found"], 1)
+        self.assertTrue(all("is%3Apublic" in x for x in calls))
 
 if __name__ == "__main__":
     unittest.main()

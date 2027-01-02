@@ -1,3 +1,7 @@
+## 2 Ocak 2027 — Katalog metadata bütçesi ve resmî salt-okunur erişim (taslak #84)
+- 08:04 TSİ gerçek PR koşusu #53251692134: 47 depo adayı/0 katalog dosya adı; GitHub erişim engelinde durdu, GitLab 9/9 yanıt, kabul başarısız. Birim testi yeşil, artifact 18446592734. MAIN ve korunan dosyalar değişmedi.
+- 10:00 TSİ: Github Actions resmî salt-okunur token yalnız public metadata sorgusu için kullanılacak; GitLab'a iletilmez, reddedilen erişim tekrarlanmaz. Dört GitHub arama/12 ağaç bütçesi, günlük dönüş, HTTP durumları. 13/13 yerel ağsız test başarılı; gerçek GitHub kabulü bekleniyor. Mevcut canlı workflow MAIN ile aynı, yayın testi yok.
+
 ## 2 Ocak 2027 — Bağımsız katalog metadata kabulü (taslak #84)
 - 06:00 TSİ geliştirmesi 11/11 ağsız test ve gerçek GitHub PR CI [#53239035711](https://github.com/Madsc55/madsc-tv/actions/runs/53239035711) başarılı (`fbcdb68447c1f306b813f1952df7d98d6844db5c`).
 - 08:00 TSİ: PR'a ayrı yalnız okunur gerçek depo/dosya-adı metadata kabul işi eklendi. Birleşik keşif workflow dosyası MAIN ile birebir aynı; mevcut canlı iş bu koşuda tetiklenmez. Metadata raporu artifact, korunan dosyada değişiklik yok, gerçek katalog dosya adı kanıtı olmadan kabul geçmez. Yeni koşu bekleniyor; MAIN'e birleşme yapılmadı.

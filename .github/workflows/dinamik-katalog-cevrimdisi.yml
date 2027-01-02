@@ -43,6 +43,8 @@ jobs:
           python-version: '3.12'
       - name: Sadece depo ve katalog dosya adı metadata ara
         timeout-minutes: 6
+        env:
+          MADSC_METADATA_GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/dynamic_catalogue_sources.py
       - name: Korunan dosyaları ve gerçek metadata yanıtını doğrula
         shell: bash
@@ -64,7 +66,9 @@ jobs:
                      "search_coverage": report["search_coverage"], "metadata_repositories": report["catalogue_repositories"],
                      "catalogue_paths": report["catalogue_paths_found"], "successful_trees": successful_trees,
                      "time_budget_reached": report["time_budget_reached"],
-                     "errors": len(report["errors"]), "media_access": False, "playlist_modified": False}
+                     "errors": len(report["errors"]), "http_statuses": [e.get("http_status") for e in report["errors"]],
+                     "tree_http_statuses": [r.get("tree_http_status") for r in report["candidates"] if r.get("tree_http_status")],
+                     "github_authentication": report.get("github_authentication"), "media_access": False, "playlist_modified": False}
           print(json.dumps(summary, ensure_ascii=False))
           if successful_trees == 0 or report["catalogue_paths_found"] == 0:
               raise SystemExit("Katalog dosya adı kabulü için gerçek metadata kanıtı yok; rapor saklandı.")

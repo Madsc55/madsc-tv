@@ -8,6 +8,8 @@ import argparse
 import ast
 import datetime as dt
 import json
+import os
+from functools import partial
 import re
 import time
 import urllib.error
@@ -21,7 +23,8 @@ QUERIES = (
     "turkish tv diaspora", "türk tv avrupa",
 )
 MAX_REPOS_PER_QUERY = 20
-MAX_GITHUB_TREES = 24
+MAX_GITHUB_TREES = 12
+MAX_GITHUB_SEARCHES = 4
 MAX_GITLAB_TREES = 12
 GITLAB_TREE_PAGE_SIZE = 100
 MAX_SCAN_SECONDS = 300
@@ -35,7 +38,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def read_json(url):
+def read_json(url, github_token=None):
     """Allow only documented public repository metadata API endpoints."""
     parts = urllib.parse.urlsplit(url)
     allowed = (
@@ -48,8 +51,13 @@ def read_json(url):
     )
     if parts.scheme != "https" or not allowed:
         raise ValueError("Metadata endpoint not permitted")
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    # No auth, no retry loop, and no stream or file content retrieval.
+    headers = {"User-Agent": UA, "Accept": "application/json"}
+    if parts.netloc == "api.github.com" and github_token:
+        if parts.path == "/search/repositories" and "is:public" not in urllib.parse.parse_qs(parts.query).get("q", [""])[0].split():
+            raise ValueError("Authenticated search must be public-only")
+        headers["Authorization"] = "Bearer " + github_token
+    req = urllib.request.Request(url, headers=headers)
+    # Official read-only Actions token is optional, GitHub only; no fallback or retries.
     with urllib.request.build_opener(NoRedirect()).open(req, timeout=12) as response:
         if urllib.parse.urlsplit(response.geturl()).netloc != parts.netloc:
             raise ValueError("Unexpected metadata redirect")
@@ -83,13 +91,19 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
     deadline = clock() + MAX_SCAN_SECONDS
     search_attempts = {"github": 0, "gitlab": 0}
     search_successes = {"github": 0, "gitlab": 0}
+    # Keep the Turkish baseline, rotate the remaining queries daily within a conservative budget.
+    offset = today.toordinal() % (len(QUERIES)-1)
+    rotating = QUERIES[1+offset:] + QUERIES[1:1+offset]
+    plans = {"github": (QUERIES[0],) + rotating[:MAX_GITHUB_SEARCHES-1], "gitlab": QUERIES}
     for query in QUERIES:
         for platform in ("github", "gitlab"):
+            if query not in plans[platform]:
+                continue
             if platform in stopped or clock() >= deadline:
                 continue
             if platform == "github":
                 url = "https://api.github.com/search/repositories?" + urllib.parse.urlencode(
-                    {"q": query + " pushed:>=" + since, "sort": "updated", "order": "desc",
+                    {"q": query + " is:public pushed:>=" + since, "sort": "updated", "order": "desc",
                      "per_page": MAX_REPOS_PER_QUERY}
                 )
             else:
@@ -107,7 +121,11 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
                 for item in items[:MAX_REPOS_PER_QUERY]:
                     if not isinstance(item, dict):
                         continue
-                    if item.get("private") or item.get("archived") or item.get("visibility", "public") != "public":
+                    if item.get("archived"):
+                        continue
+                    if platform == "github" and (item.get("private") is not False or item.get("visibility", "public") != "public"):
+                        continue
+                    if platform == "gitlab" and item.get("visibility") != "public":
                         continue
                     name = item.get("full_name") if platform == "github" else item.get("path_with_namespace")
                     if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+", name):
@@ -181,7 +199,8 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
             "scope": "public_repository_metadata_only", "lookback_days": 90,
             "catalogue_repositories": len(rows),
             "catalogue_paths_found": sum(len(x["catalogue_paths"]) for x in rows),
-            "search_coverage": {p: {"planned": len(QUERIES), "attempted": search_attempts[p],
+            "search_coverage": {p: {"planned": len(plans[p]), "available_queries": len(QUERIES),
+                                     "selected_queries": list(plans[p]), "attempted": search_attempts[p],
                                      "responses_read": search_successes[p], "trees_attempted": tree_attempts[p],
                                      "stopped": p in stopped} for p in search_attempts},
             "time_budget_reached": clock() >= deadline,
@@ -237,7 +256,9 @@ def main():
     output = Path(args.output)
     if output.name != "dynamic_catalogue_sources.json" or output.parent.name != "madsc_kesif":
         parser.error("Output must be madsc_kesif/dynamic_catalogue_sources.json")
-    report = collect()
+    token = os.getenv("MADSC_METADATA_GITHUB_TOKEN", "")
+    report = collect(fetch=partial(read_json, github_token=token or None))
+    report["github_authentication"] = "ACTIONS_READ_ONLY" if token else "PUBLIC_UNAUTHENTICATED"
     report["configured_inventory"] = configured_inventory(Path(__file__).resolve().parents[1] / "madsc_akilli_kesif.py")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
