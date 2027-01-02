@@ -53,3 +53,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 2027 08:00: #84 bağımsız gerçek metadata kabul işi eklendi. Önceki 11/11 ağsız test PR CI #53239035711 başarılı. Birleşik canlı keşif workflow dosyası MAIN ile birebir aynı; gerçek metadata koşusu bekleniyor.
 
 - 2 Ocak 2027: #84 önceki gerçek kabul #53251692134 başarısız (47 depo, 0 dosya adı). Salt-okunur public metadata ve sınırlı sorgu bütçesi 13/13 ağsız testle geliştirildi; yeni CI bekleniyor. MAIN canlı keşif workflow dosyası değişmedi.
+
+- 2 Ocak 2027: #84 gerçek metadata kabulü #53263185229 2/2 başarılı (39 depo, 19 dosya adı, 0 API hatası). Güncel MAIN ile uyum çalışması yalnız taslakta; kanal listesi korunur ve yeni CI beklenir.
