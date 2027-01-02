@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — Ulusal yayın DNS/TLS arıza tanısı (izole taslak)
+- Kullanıcının talebi üzerine eski raporda teknik başarısız 33 ulusal kaydı kapsayan 20 sunucu ve arşivdeki AKİT sunucusu için salt DNS ve sertifika anlaşması denetimi; üç kontrol alan adı ayrı. Önceki bulut DNS arızası kontrol alanlarına da yansıdı, bu nedenle sunucu arızası olarak kabul edilmedi. İzole PR, HTTP/HLS/medya istemez; oynatma doğrulaması yapmaz ve korunan dosyaları değiştirmez. GitHub sonucu bekleniyor.
+
 ## 2 Ocak 2027 — İki görüntüde 10 yeni çalışmayan YEDEKLER kaydı
 - 11:59:38 TSİ kullanıcı kırmızı çarpılı 10 kaydı çalışmayanlara taşıma emri verdi: EURO 90 TV, FLASH HABER 1080P FHD, FLASH HABER HD, FLASH TV, GRT, GRT, GZT TV, HUNAT TV, İSTANBUL SES TV, KANAL 7. İki farklı GRT de işaretli; yalnız ilk KANAL 7 kırmızı, ikinci KANAL 7 yeşil ve aynen korundu. Konumlar ve tam kayıt `madsc_kesif/ibo_yedekler_calismayan_20270102_115938.json` arşivinde OWNER_REPORTED_NOT_WORKING. Önceki 15 kayıttan sonra YEDEKLER 132→122; HEPSİ 368, ALTAS TV ve bütün diğer kayıt/alternatifler korundu. Geri dönüş `042b2919d4ddb2884932267166bdde1e1f72c9de`; GitHub yapısal denetimleri bekleniyor. Canlı test yok.
 
