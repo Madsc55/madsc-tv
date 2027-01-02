@@ -47,3 +47,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 2027 MAIN: EPG çevrimdışı PR/manuel testleri korunarak çift push kaldırıldı; keşif istek dosyası istisnası ve tam durum kodlu onay ret regresyonu doğrulandı. Yerel 143/143; GitHub CI bekleniyor.
 
 - 2 Ocak 2027: `scripts/protected_playlist_audit.py` 39 numaralı salt-okunur denetimde HEPSİ/YEDEKLER birebir aktarım tekrarını da tespit eder. Grup dışındaki tüm metadata/program/URL eşit olmalıdır; farklı alternatif korunur, otomatik silme yoktur. İki yeni ağsız regresyon; GitHub sonucu bekleniyor.
+
+- 2 Ocak 2027: İzole ulusal DNS/TLS tanısı; yalnız 21 geçmiş sorunlu sunucu ve 3 kontrol, medya/playlist değişikliği yok. Gerçek GitHub sonucu bekleniyor.

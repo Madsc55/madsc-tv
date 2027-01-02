@@ -1,0 +1,47 @@
+name: Ulusal kanal DNS ve sertifika tanısı
+on:
+  pull_request:
+    paths:
+      - 'scripts/ulusal_dns_tls_tani.py'
+      - 'test_ulusal_dns_tls_tani.py'
+      - 'scripts/ulusal_head_tani.py'
+      - 'test_ulusal_head_tani.py'
+      - 'raporlar/ULUSAL_YAYIN_DNS_TLS_KAPSAM_2027-01-02.json'
+      - '.github/workflows/ulusal-dns-tls-tani.yml'
+permissions:
+  contents: read
+jobs:
+  tani:
+    name: Ağsız regresyon ve salt DNS TLS tanısı
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Kaynakları salt okunur indir
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Python ortamını hazırla
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ağsız hata sınıflandırma testleri
+        run: python3 -m unittest -v test_ulusal_dns_tls_tani test_ulusal_head_tani
+      - name: Yalnız DNS ve TLS anlaşmasını ölç
+        run: python3 scripts/ulusal_dns_tls_tani.py
+        timeout-minutes: 3
+      - name: Mevcut adreslerde yalnız HEAD yanıt başlığını ölç
+        run: python3 scripts/ulusal_head_tani.py
+        timeout-minutes: 3
+      - name: Korunan dosya bütünlüğünü doğrula
+        if: always()
+        run: git diff --exit-code
+      - name: Tanı raporunu sakla
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ulusal-dns-tls-tani
+          path: |
+            ulusal_dns_tls_sonuc.json
+            ulusal_head_sonuc.json
+          if-no-files-found: warn
+          retention-days: 14

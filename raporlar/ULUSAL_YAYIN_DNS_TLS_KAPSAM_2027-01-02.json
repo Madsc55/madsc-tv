@@ -1,0 +1,159 @@
+{
+  "playlist_blob": "33a213a97f2c1606be7a075c98849ca56e190636",
+  "previous_health_report": "madsc_kesif/ana_liste_saglik_raporu.csv",
+  "hosts": [
+    {
+      "host": "tv-trthaber.medya.trt.com.tr",
+      "https": true,
+      "channels": [
+        "TRT HABER 2 1440P QHD",
+        "TRT HABER 4 720P HD",
+        "TRT HABER 1440P QHD"
+      ]
+    },
+    {
+      "host": "tv-trtturk.medya.trt.com.tr",
+      "https": true,
+      "channels": [
+        "TRT TÜRK 1 1440P QHD",
+        "TRT TÜRK 2 720P HD",
+        "TRT TÜRK 1440P QHD"
+      ]
+    },
+    {
+      "host": "tv-trt-haber.medya.trt.com.tr",
+      "https": true,
+      "channels": [
+        "TRT HABER 720P HD"
+      ]
+    },
+    {
+      "host": "tv-trt-spor.medya.trt.com.tr",
+      "https": true,
+      "channels": [
+        "TRT SPOR 720P HD"
+      ]
+    },
+    {
+      "host": "tv-trt-spor-yildiz.medya.trt.com.tr",
+      "https": true,
+      "channels": [
+        "TRT SPOR YILDIZ 720P HD"
+      ]
+    },
+    {
+      "host": "tv-trt-turk.medya.trt.com.tr",
+      "https": true,
+      "channels": [
+        "TRT TÜRK 720P HD"
+      ]
+    },
+    {
+      "host": "tv-trtspor1.live.trt.com.tr",
+      "https": true,
+      "channels": [
+        "TRT SPOR"
+      ]
+    },
+    {
+      "host": "tv-trtspor2.live.trt.com.tr",
+      "https": true,
+      "channels": [
+        "TRT SPOR YILDIZ"
+      ]
+    },
+    {
+      "host": "tv-trtturk.live.trt.com.tr",
+      "https": true,
+      "channels": [
+        "TRT TÜRK"
+      ]
+    },
+    {
+      "host": "akittv-live.ercdn.net",
+      "https": true,
+      "channels": [
+        "AKİT TV (arşiv)"
+      ]
+    }
+  ],
+  "endpoint_metadata": [
+    {
+      "name": "TRT HABER 2 1440P QHD",
+      "host": "tv-trthaber.medya.trt.com.tr",
+      "line": 645,
+      "skip": null
+    },
+    {
+      "name": "TRT HABER 4 720P HD",
+      "host": "tv-trthaber.medya.trt.com.tr",
+      "line": 651,
+      "skip": null
+    },
+    {
+      "name": "TRT HABER 1440P QHD",
+      "host": "tv-trthaber.medya.trt.com.tr",
+      "line": 653,
+      "skip": null
+    },
+    {
+      "name": "TRT TÜRK 1 1440P QHD",
+      "host": "tv-trtturk.medya.trt.com.tr",
+      "line": 667,
+      "skip": null
+    },
+    {
+      "name": "TRT TÜRK 2 720P HD",
+      "host": "tv-trtturk.medya.trt.com.tr",
+      "line": 669,
+      "skip": null
+    },
+    {
+      "name": "TRT TÜRK 1440P QHD",
+      "host": "tv-trtturk.medya.trt.com.tr",
+      "line": 673,
+      "skip": null
+    },
+    {
+      "name": "TRT HABER 720P HD",
+      "host": "tv-trt-haber.medya.trt.com.tr",
+      "line": 939,
+      "skip": null
+    },
+    {
+      "name": "TRT SPOR 720P HD",
+      "host": "tv-trt-spor.medya.trt.com.tr",
+      "line": 941,
+      "skip": null
+    },
+    {
+      "name": "TRT SPOR YILDIZ 720P HD",
+      "host": "tv-trt-spor-yildiz.medya.trt.com.tr",
+      "line": 945,
+      "skip": null
+    },
+    {
+      "name": "TRT TÜRK 720P HD",
+      "host": "tv-trt-turk.medya.trt.com.tr",
+      "line": 951,
+      "skip": null
+    }
+  ],
+  "previous_scope_run": 53279185652,
+  "scope_note": "DNS repair follow-up: exact existing official TRT entries, three historical owner playlist references, archived Akit host. HEAD only.",
+  "historical_blob": "3179247be47debdd04a20857209a611924afe764",
+  "historical_metadata": [
+    {
+      "name": "TRT SPOR",
+      "host": "tv-trtspor1.live.trt.com.tr"
+    },
+    {
+      "name": "TRT SPOR YILDIZ",
+      "host": "tv-trtspor2.live.trt.com.tr"
+    },
+    {
+      "name": "TRT TÜRK",
+      "host": "tv-trtturk.live.trt.com.tr"
+    }
+  ]
+}
