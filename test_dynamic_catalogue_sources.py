@@ -240,6 +240,17 @@ class DynamicCatalogueTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reviewed_project_hints(p)
 
+    def test_reviewed_ledger_duplicate_path_cannot_inflate_count(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"ledger.json"
+            row={"platform":"github","repo":"Owner/Turk","path":"tr.m3u"}
+            data={"scope":"catalogue_path_and_public_repository_readme_metadata_only",
+                  "reviewed_file_paths":2,"reviewed_repository_count":1,"rows":[row,dict(row)]}
+            p.write_text(json.dumps(data),encoding="utf-8")
+            with self.assertRaises(ValueError):
+                reviewed_project_hints(p)
+
     def test_explicit_query_batch_checks_other_terms_without_raising_budget(self):
         day=dt.date(2027,1,2)
         for budget in (MAX_GITHUB_SEARCHES,MAX_GITLAB_SEARCHES):

@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — İnceleme ledgerı 56 aday
+- 2 Ocak 20:08 TSİ: kullanıcı devam. Önceki gerçek #53329079868 sonucundaki iki repo/yedi yolu inceleme ledger'ına eklendi (21 repo, 56 yol); 3 Türkçe adlı adayın köken kanıtı yok, 4 dil/kategori belirsiz. Bu ledger'da aynı platform/depo/dosya yolu iki kez sayılmaz; geçersiz yol reddedilir, bir ağsız regresyon. Sorgu grubu4, aynı istek ve zaman sınırı; registry/MAIN/playlist değişmez ve medya alınmaz. Gerçek CI bekleniyor.
+
 ## 2 Ocak 2027 — İncelenen depoları yeniden tarama önceliği
 - 2 Ocak 20:03 TSİ: kullanıcı 306 hedefli çalışmayı sürdürdü. 49 dosya / 19 depo köken incelemesi ledger'ı açık platform+depo kimliği ve sayım doğrulaması ile salt metadata sıralamasına bağlandı. Daha önce incelenenler silinmez, ancak sınırlı 12 ağaç isteğinde yeni depolar öne alınır. Sorgu grubu3, 4/9 arama, 12 ağaç ve 30 tarih sınırı aynı; iki yeni ağsız regresyon. Kaynak/playlist/medya alınmaz veya değiştirilmez; CI bekleniyor.
 

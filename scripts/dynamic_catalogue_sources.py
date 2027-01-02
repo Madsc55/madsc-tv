@@ -229,6 +229,7 @@ def reviewed_project_hints(path):
     if not isinstance(rows, list) or not rows:
         raise ValueError("Invalid reviewed catalogue ledger rows")
     reviewed = set()
+    reviewed_paths = set()
     for row in rows:
         if not isinstance(row, dict):
             raise ValueError("Malformed reviewed catalogue row")
@@ -238,7 +239,12 @@ def reviewed_project_hints(path):
                 or any(part in (".", "..") for part in repo.split("/"))
                 or (platform == "github" and len(repo.split("/")) != 2)):
             raise ValueError("Invalid reviewed repository identity")
-        reviewed.add(platform + ":" + repo.casefold())
+        identity = platform + ":" + repo.casefold()
+        path = row.get("path")
+        if not isinstance(path, str) or not safe_catalog_path(path) or (identity, path) in reviewed_paths:
+            raise ValueError("Invalid or duplicate reviewed catalogue path")
+        reviewed_paths.add((identity, path))
+        reviewed.add(identity)
     if data.get("reviewed_file_paths") != len(rows) or data.get("reviewed_repository_count") != len(reviewed):
         raise ValueError("Reviewed catalogue ledger count mismatch")
     return reviewed

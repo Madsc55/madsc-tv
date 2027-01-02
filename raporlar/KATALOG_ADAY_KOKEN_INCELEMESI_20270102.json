@@ -1,18 +1,19 @@
 {
-  "checked_at": "2027-01-02T16:46:00Z",
+  "checked_at": "2027-01-02T17:07:00Z",
   "scope": "catalogue_path_and_public_repository_readme_metadata_only",
   "target": 306,
   "registered": 156,
   "verified_new_catalogues": 0,
-  "reviewed_repository_count": 19,
-  "reviewed_file_paths": 49,
+  "reviewed_repository_count": 21,
+  "reviewed_file_paths": 56,
   "status_counts": {
     "ESKİ": 1,
     "KARIŞIK_KAPSAM": 3,
     "MEVCUT_TÜREV": 33,
-    "KANIT_EKSİK": 8,
+    "KANIT_EKSİK": 11,
     "ERİŞİM_ANAHTARI": 3,
-    "RADYO": 1
+    "RADYO": 1,
+    "DİL_KAPSAMI_BELİRSİZ": 4
   },
   "registry_modified": false,
   "playlist_modified": false,
@@ -21,7 +22,8 @@
     53318241550,
     53319713400,
     53320805927,
-    53324407171
+    53324407171,
+    53329079868
   ],
   "rows": [
     {
@@ -415,6 +417,76 @@
       "why": "README kaynak ve üretilen çıktı; farklı hash, bağımsız kaynak/yayıncı kanıtı yok.",
       "readme_sha": "cbc3ef70cdb93964d1ef293e1e0735af4d81c6bc",
       "platform": "github"
+    },
+    {
+      "repo": "SeaItSelf/iptv",
+      "path": "türk.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "Türkçe dosya adı ipucu; README erişilmedi, bağımsız kaynak ve harici oynatma kanıtı yok.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:cdc1505c4c5099cc2d463ab302d18d5a85cf0f59",
+      "last_commit_age_days": 44
+    },
+    {
+      "repo": "SeaItSelf/iptv",
+      "path": "trk2.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "Türkçe dosya adı ipucu; README erişilmedi, bağımsız kaynak ve harici oynatma kanıtı yok.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:d6d6c89bc5570b5e0a66be120697073a101e2995",
+      "last_commit_age_days": 42
+    },
+    {
+      "repo": "macukadam/iptv",
+      "path": "tr.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "Türkçe dosya adı ipucu; README erişilmedi, bağımsız kaynak ve harici oynatma kanıtı yok.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:ce9c06dc8436fd1c04a84c4797dbfc51a690396b",
+      "last_commit_age_days": 49
+    },
+    {
+      "repo": "macukadam/iptv",
+      "path": "en.m3u",
+      "status": "DİL_KAPSAMI_BELİRSİZ",
+      "why": "Dosya dili/kategorisi ipucu; Türkçe yayın kapsamı ve yayıncı kanıtı doğrulanmadı, README erişilmedi.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:62cd7b1304452c1187a46227cb1d02fce75e2991",
+      "last_commit_age_days": 49
+    },
+    {
+      "repo": "macukadam/iptv",
+      "path": "kids.m3u",
+      "status": "DİL_KAPSAMI_BELİRSİZ",
+      "why": "Dosya dili/kategorisi ipucu; Türkçe yayın kapsamı ve yayıncı kanıtı doğrulanmadı, README erişilmedi.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:d0e81b7c84beee9d7501c098a949301aa81c775b",
+      "last_commit_age_days": 49
+    },
+    {
+      "repo": "macukadam/iptv",
+      "path": "nl.m3u",
+      "status": "DİL_KAPSAMI_BELİRSİZ",
+      "why": "Dosya dili/kategorisi ipucu; Türkçe yayın kapsamı ve yayıncı kanıtı doğrulanmadı, README erişilmedi.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:4276382a0433d130e1671d566281e5e45c82ac95",
+      "last_commit_age_days": 49
+    },
+    {
+      "repo": "macukadam/iptv",
+      "path": "pl.m3u",
+      "status": "DİL_KAPSAMI_BELİRSİZ",
+      "why": "Dosya dili/kategorisi ipucu; Türkçe yayın kapsamı ve yayıncı kanıtı doğrulanmadı, README erişilmedi.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:ddad0f0849fba2524a560a9f0efac991344546e8",
+      "last_commit_age_days": 49
     }
   ],
   "web_directory_reviews": [
