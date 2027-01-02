@@ -61,3 +61,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 18:00 TSİ #84 taslak: 306 katalog hedefi için kayıt sayısı/depo ailesi ipucunu ayıran salt-okunur büyüme raporu. Bilinen proje/fork/kayıtsız metadata adayları ayrı; bağımsızlık ve yayın doğrulaması yok, registry yazmaz. CI bekleniyor.
 
 - 2 Ocak 18:20 TSİ #84: Türkçe alfabe karakter/sade yazım çiftleri ve dosya adı önceliği (33 arama terimi); yayın dili/izin/oynatma kanıtı değildir. CI bekleniyor.
+
+- 2 Ocak 18.27 TSİ #84: katalog dosyası güncelliği ayrı commit-tarih metadata örneklemesi, en fazla altı istek; yeni dosya/izin/oynatma kanıtı değildir. CI bekleniyor.

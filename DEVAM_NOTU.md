@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — Katalog dosyası güncelliği, depo güncelliğinden ayrı
+- Kullanıcı 18:27 TSİ güncel/yeni kaynakların doğrulanmasını istedi. #84 salt-okunur list-commits metadata ile en fazla altı aday dosyanın son commit tarihini 7/30/90/90+ gün olarak ayırır. Eski, gelecekteki, hatalı ve denenmemiş tarihler açık; kaynak/oynatma doğrulanmış sayılmaz, playlist/registry yazılmaz. Önceki 19/19 ve 2/2 #53316911773 gerçek başarılı; yeni dört fixture ve CI bekleniyor.
+
 ## 2 Ocak 2027 — Türkçe alfabe ve karakterli/karaktersiz katalog adları
 - Kullanıcı 18:20 TSİ Türkçe alfabe ve karakterleri özellikle istedi. #84 arama terimleri 20→33; Türkçe/sade yazım çiftleri, birleşik ad ipuçları ve gerçek Türkçe karakter içeren uygun adlara sıralama önceliği. Şifreli/ücretli/yabancı/radyo adları normalize edilerek reddedilir. Ağ bütçeleri değişmedi; önceki 17/17 #53314172657 sonucu başarılı, yeni iki fixture ve CI bekleniyor. Registry ve playlist değişmez.
 

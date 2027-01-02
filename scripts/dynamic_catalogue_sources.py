@@ -38,6 +38,8 @@ MAX_GITLAB_TREES = 12
 GITLAB_TREE_PAGE_SIZE = 100
 MAX_SCAN_SECONDS = 300
 MAX_CATALOG_FILES_PER_REPO = 20
+MAX_FILE_HISTORY_REQUESTS = 6
+MAX_FILE_HISTORY_SECONDS = 45
 UA = "MADSC-TV public catalogue metadata discovery"
 DENIED = re.compile(r"(^|[/ _.-])(radio|radyo|sifreli|ucretli|yabanci|abonelik|vod|movies?|adult|xxx|premium|xtream|cccam|iptv-?panel|mac-?portal)([/ _.-]|$)", re.I)
 
@@ -58,6 +60,20 @@ def read_json(url, github_token=None):
         and (parts.path == "/api/v4/projects"
              or re.fullmatch(r"/api/v4/projects/[A-Za-z0-9_.-]+(?:%2F[A-Za-z0-9_.-]+)+/repository/tree", parts.path))
     )
+    # List-commits metadata only: no individual commit/diff endpoint or file body.
+    github_history = parts.netloc == "api.github.com" and bool(re.fullmatch(
+        r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/commits", parts.path))
+    gitlab_history = parts.netloc == "gitlab.com" and bool(re.fullmatch(
+        r"/api/v4/projects/[A-Za-z0-9_.-]+(?:%2F[A-Za-z0-9_.-]+)+/repository/commits", parts.path))
+    if github_history or gitlab_history:
+        params = urllib.parse.parse_qs(parts.query, keep_blank_values=True)
+        ref_key = "sha" if github_history else "ref_name"
+        allowed = (set(params) == {"path", "per_page", ref_key}
+                   and all(len(v) == 1 for v in params.values())
+                   and params.get("per_page") == ["1"]
+                   and bool(params.get(ref_key, [""])[0])
+                   and len(params[ref_key][0]) <= 128
+                   and safe_catalog_path(params.get("path", [""])[0]))
     if parts.scheme != "https" or not allowed:
         raise ValueError("Metadata endpoint not permitted")
     headers = {"User-Agent": UA, "Accept": "application/json"}
@@ -116,6 +132,21 @@ def turkish_character_hint(path):
     return turkish_filename_hint(path) and bool(re.search(r"[çğıİöşüÇĞÖŞÜ]", unicodedata.normalize("NFC", path)))
 
 
+def metadata_date(stamp):
+    """Parse an API date strictly, avoiding lexicographic malformed/future dates."""
+    if not isinstance(stamp, str):
+        return None
+    try:
+        if len(stamp) == 10:
+            return dt.date.fromisoformat(stamp)
+        value = dt.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        if value.tzinfo is None:
+            return None
+        return value.astimezone(dt.timezone.utc).date()
+    except (ValueError, OverflowError):
+        return None
+
+
 def collect(fetch=read_json, today=None, clock=time.monotonic):
     today = today or dt.datetime.now(dt.timezone.utc).date()
     since = (today - dt.timedelta(days=90)).isoformat()
@@ -168,7 +199,8 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
                     if any(part in (".", "..") for part in name.split("/")) or DENIED.search(turkish_fold(name)):
                         continue
                     stamp = item.get("pushed_at") if platform == "github" else item.get("last_activity_at")
-                    if not isinstance(stamp, str) or stamp[:10] < since:
+                    stamp_date = metadata_date(stamp)
+                    if stamp_date is None or not dt.date.fromisoformat(since) <= stamp_date <= today:
                         continue
                     key = (platform, name.casefold())
                     if key not in repos:
@@ -350,6 +382,76 @@ def configured_inventory(source_path):
             "network_reads": 0, "sources": rows}
 
 
+def add_file_freshness(report, fetch=read_json, today=None, clock=time.monotonic, overall_deadline=None):
+    """Sample commit-date metadata for newly discovered paths, one per repo first.
+    File-change date is not a new working channel or permission proof.
+    No file, diff, manifest or media bytes are requested.
+    """
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    deadline = min(clock() + MAX_FILE_HISTORY_SECONDS, overall_deadline if overall_deadline is not None else float("inf"))
+    stopped = {p for p, cov in report["search_coverage"].items() if cov["stopped"]}
+    rows = [r for r in report["candidates"] if r.get("registry_relation") == "UNREGISTERED_REPOSITORY_NOT_VERIFIED"]
+    queue = []
+    for row in rows:
+        row["catalogue_file_dates"] = []
+        for i, path in enumerate(row["catalogue_paths"]):
+            if safe_catalog_path(path):
+                queue.append((i, not turkish_filename_hint(path), not turkish_character_hint(path), row, path))
+    queue.sort(key=lambda v: (v[0], v[1], v[2]))
+    attempts = 0
+    counts = {"RECENT_7_DAYS": 0, "RECENT_30_DAYS": 0, "RECENT_90_DAYS": 0, "OLDER_THAN_90_DAYS": 0,
+              "DATE_UNAVAILABLE": 0, "METADATA_ERROR": 0, "NOT_CHECKED_LIMIT": 0,
+              "NOT_CHECKED_TIME": 0, "NOT_CHECKED_PLATFORM_STOPPED": 0}
+    for _, _, _, row, path in queue:
+        platform = row["platform"]
+        result = {"path": path, "last_commit_date": None, "age_days": None}
+        if platform in stopped:
+            state = "NOT_CHECKED_PLATFORM_STOPPED"
+        elif clock() >= deadline:
+            state = "NOT_CHECKED_TIME"
+        elif attempts >= MAX_FILE_HISTORY_REQUESTS:
+            state = "NOT_CHECKED_LIMIT"
+        else:
+            if platform == "github":
+                url = "https://api.github.com/repos/" + row["repository"] + "/commits?" + urllib.parse.urlencode(
+                    {"path": path, "sha": row["branch"], "per_page": 1})
+            else:
+                url = ("https://gitlab.com/api/v4/projects/" + urllib.parse.quote(row["repository"], safe="")
+                       + "/repository/commits?" + urllib.parse.urlencode({"path": path, "ref_name": row["branch"], "per_page": 1}))
+            attempts += 1
+            try:
+                data = fetch(url)
+                stamp = None
+                if isinstance(data, list) and data and isinstance(data[0], dict):
+                    if platform == "github":
+                        commit = data[0].get("commit")
+                        committer = commit.get("committer") if isinstance(commit, dict) else None
+                        stamp = committer.get("date") if isinstance(committer, dict) else None
+                    else:
+                        stamp = data[0].get("committed_date")
+                date = metadata_date(stamp)
+                if date is None or date > today:
+                    state = "DATE_UNAVAILABLE"
+                else:
+                    age = (today - date).days
+                    result.update(last_commit_date=date.isoformat(), age_days=age)
+                    state = ("RECENT_7_DAYS" if age <= 7 else "RECENT_30_DAYS" if age <= 30
+                             else "RECENT_90_DAYS" if age <= 90 else "OLDER_THAN_90_DAYS")
+            except (OSError, ValueError, TypeError) as exc:
+                state = "METADATA_ERROR"
+                result["http_status"] = getattr(exc, "code", None)
+                if result["http_status"] in (401, 403, 429):
+                    stopped.add(platform)
+        result["status"] = state
+        row["catalogue_file_dates"].append(result)
+        counts[state] += 1
+    return {"scope": "public_commit_date_metadata_only", "candidate_paths": len(queue),
+            "attempted": attempts, "request_limit": MAX_FILE_HISTORY_REQUESTS, "statuses": counts,
+            "dated_paths": sum(counts[k] for k in ("RECENT_7_DAYS", "RECENT_30_DAYS", "RECENT_90_DAYS", "OLDER_THAN_90_DAYS")),
+            "recent_90_days": sum(counts[k] for k in ("RECENT_7_DAYS", "RECENT_30_DAYS", "RECENT_90_DAYS")),
+            "source_or_playback_verified": False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="madsc_kesif/dynamic_catalogue_sources.json")
@@ -358,10 +460,13 @@ def main():
     if output.name != "dynamic_catalogue_sources.json" or output.parent.name != "madsc_kesif":
         parser.error("Output must be madsc_kesif/dynamic_catalogue_sources.json")
     token = os.getenv("MADSC_METADATA_GITHUB_TOKEN", "")
-    report = collect(fetch=partial(read_json, github_token=token or None))
+    start = time.monotonic()
+    fetch = partial(read_json, github_token=token or None)
+    report = collect(fetch=fetch)
     report["github_authentication"] = "ACTIONS_READ_ONLY" if token else "PUBLIC_UNAUTHENTICATED"
     report["configured_inventory"] = configured_inventory(Path(__file__).resolve().parents[1] / "madsc_akilli_kesif.py")
     report["source_growth"] = source_growth_summary(report, report["configured_inventory"])
+    report["file_freshness"] = add_file_freshness(report, fetch=fetch, overall_deadline=start + MAX_SCAN_SECONDS)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k not in ("candidates", "errors", "configured_inventory")}, ensure_ascii=False))

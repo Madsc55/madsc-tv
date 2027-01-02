@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch, MagicMock
 import urllib.error
-from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary, turkish_fold, turkish_character_hint
+from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary, turkish_fold, turkish_character_hint, metadata_date, add_file_freshness, MAX_FILE_HISTORY_REQUESTS
 
 
 class DynamicCatalogueTests(unittest.TestCase):
@@ -93,6 +93,61 @@ class DynamicCatalogueTests(unittest.TestCase):
         self.assertEqual(s["verified_new_sources"],0)
         self.assertFalse(s["registry_modified"])
         self.assertFalse(s["independence_verified"])
+
+    def test_file_freshness_distinguishes_recent_repo_and_old_file(self):
+        def row(name, paths):
+            return {"platform":"github","repository":name,"branch":"main",
+                    "registry_relation":"UNREGISTERED_REPOSITORY_NOT_VERIFIED","catalogue_paths":paths}
+        report={"search_coverage":{"github":{"stopped":False},"gitlab":{"stopped":False}},
+                "candidates":[row("new/one",["TR.m3u","tr2.m3u"]),row("new/two",["Türkçe.m3u"])]}
+        calls=[]
+        def fake(url):
+            calls.append(url)
+            stamp="2026-01-01T10:00:00Z" if "/one/" in url else "2027-01-01T10:00:00Z"
+            return [{"commit":{"committer":{"date":stamp},"message":"do not persist"}}]
+        out=add_file_freshness(report,fake,dt.date(2027,1,2))
+        self.assertEqual(out["statuses"]["OLDER_THAN_90_DAYS"],2)
+        self.assertEqual(out["statuses"]["RECENT_7_DAYS"],1)
+        self.assertEqual(out["dated_paths"],3)
+        self.assertFalse(out["source_or_playback_verified"])
+        self.assertIn("/two/commits?",calls[0])
+        self.assertIn("/one/commits?",calls[1])
+        self.assertTrue(all("per_page=1" in x and "/commits?" in x for x in calls))
+        self.assertNotIn("do not persist", str(report))
+        self.assertIsNone(metadata_date("not-a-date"))
+        self.assertIsNone(metadata_date("2027-02-30"))
+
+    def test_file_history_access_denied_stops_without_retry(self):
+        report={"search_coverage":{"github":{"stopped":False},"gitlab":{"stopped":False}},
+                "candidates":[{"platform":"github","repository":"new/tv","branch":"main",
+                               "registry_relation":"UNREGISTERED_REPOSITORY_NOT_VERIFIED",
+                               "catalogue_paths":["TR.m3u","turk.m3u"]}]}
+        calls=[]
+        def fake(url):
+            calls.append(url)
+            raise urllib.error.HTTPError(url,429,"rate limited",{},None)
+        out=add_file_freshness(report,fake,dt.date(2027,1,2))
+        self.assertEqual(len(calls),1)
+        self.assertEqual(out["statuses"]["METADATA_ERROR"],1)
+        self.assertEqual(out["statuses"]["NOT_CHECKED_PLATFORM_STOPPED"],1)
+
+    def test_file_history_rejects_diff_and_unbounded_requests(self):
+        for url in ("https://api.github.com/repos/a/b/commits/abc",
+                    "https://api.github.com/repos/a/b/commits?path=tr.m3u&sha=main&per_page=100",
+                    "https://api.github.com/repos/a/b/commits?path=../tr.m3u&sha=main&per_page=1",
+                    "https://gitlab.com/api/v4/projects/a%2Fb/repository/commits?path=tr.m3u&ref_name=main&per_page=1&with_stats=true"):
+            with self.assertRaises(ValueError):
+                read_json(url)
+
+    def test_file_history_budget_and_invalid_future_date(self):
+        report={"search_coverage":{"github":{"stopped":False},"gitlab":{"stopped":False}},
+                "candidates":[{"platform":"gitlab","repository":"new/tv","branch":"main",
+                               "registry_relation":"UNREGISTERED_REPOSITORY_NOT_VERIFIED",
+                               "catalogue_paths":["tr"+str(i)+".m3u" for i in range(10)]}]}
+        out=add_file_freshness(report,lambda url:[{"committed_date":"2099-01-01T00:00:00Z"}],dt.date(2027,1,2))
+        self.assertEqual(out["attempted"],MAX_FILE_HISTORY_REQUESTS)
+        self.assertEqual(out["statuses"]["DATE_UNAVAILABLE"],MAX_FILE_HISTORY_REQUESTS)
+        self.assertEqual(out["statuses"]["NOT_CHECKED_LIMIT"],10-MAX_FILE_HISTORY_REQUESTS)
 
     def test_requires_metadata_endpoints(self):
         for url in ("https://example.com/live.m3u8", "https://api.github.com/repos/a/b/contents/list.m3u",
