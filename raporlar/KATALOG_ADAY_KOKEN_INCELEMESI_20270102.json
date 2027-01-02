@@ -1,19 +1,20 @@
 {
-  "checked_at": "2027-01-02T17:17:00Z",
+  "checked_at": "2027-01-02T17:50:00Z",
   "scope": "catalogue_path_and_public_repository_readme_metadata_only",
   "target": 306,
   "registered": 156,
   "verified_new_catalogues": 0,
-  "reviewed_repository_count": 27,
-  "reviewed_file_paths": 66,
+  "reviewed_repository_count": 29,
+  "reviewed_file_paths": 68,
   "status_counts": {
     "ESKİ": 1,
     "KARIŞIK_KAPSAM": 5,
     "MEVCUT_TÜREV": 33,
-    "KANIT_EKSİK": 18,
+    "KANIT_EKSİK": 19,
     "ERİŞİM_ANAHTARI": 3,
     "RADYO": 1,
-    "DİL_KAPSAMI_BELİRSİZ": 5
+    "DİL_KAPSAMI_BELİRSİZ": 5,
+    "ÖRNEK_DOSYA": 1
   },
   "registry_modified": false,
   "playlist_modified": false,
@@ -24,7 +25,8 @@
     53320805927,
     53324407171,
     53329079868,
-    53329589957
+    53329589957,
+    53330800174
   ],
   "rows": [
     {
@@ -588,6 +590,26 @@
       "platform": "github",
       "blob_identity": "git-sha1:c65ebd9dd01dd9f128ca7907f68d55cf1bc2598b",
       "last_commit_age_days": 23
+    },
+    {
+      "repo": "7cd87d7mjc-oss/tv-listem",
+      "path": "ana-kanallar.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README doğrulanamadı; yalnız dosya adı ve güncel commit metadata kanıtı var.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:3bab0d355002577af5ff79005472a41ea75b0c9f",
+      "last_commit_age_days": 2
+    },
+    {
+      "repo": "Berk8858/berk-iptv",
+      "path": "docs/ornek.m3u",
+      "status": "ÖRNEK_DOSYA",
+      "why": "README, Kodi istemcisine kanal/yayın/listeler sağlanmadığını açıkça belirtir; örnek dosya bağımsız yayın kataloğu değildir.",
+      "readme_sha": "13218463439373ece2d6088e9484a2841a6175e3",
+      "platform": "github",
+      "blob_identity": "git-sha1:b83fc67db2692cca05c6a55663a379a132d698c9",
+      "last_commit_age_days": 10
     }
   ],
   "web_directory_reviews": [
@@ -607,6 +629,24 @@
       "page": "https://www.m3u.co.uk/streams/country/tr.html",
       "status": "EXISTING_UPSTREAM",
       "reason": "Kendi açıklamasında mevcut iptv-org Türkiye listesine yönlendirdiğini bildiriyor; yeni bağımsız katalog değil."
+    },
+    {
+      "page": "https://www.rtuk.gov.tr/internet-yayin-lisansi-olan-kuruluslar-listesi-rd-tv-ibyh/1758",
+      "status": "PUBLISHER_METADATA_ONLY",
+      "reported_entries": 43,
+      "reason": "Kamuya açık lisans sorgusunda 43 tekil TV logo adı. M3U kataloğu değil."
+    },
+    {
+      "page": "https://www.rtuk.gov.tr/internet-ortamindan-yayin-izni-olan-kuruluslar-rd-tv-ibyh/1759",
+      "status": "PUBLISHER_METADATA_ONLY",
+      "reported_entries": 250,
+      "reason": "TV internet yayın izni formunda 250 kuruluş kaydı. İki doğrudan adres adayı; biri HTTP503, diğeri oynatma doğrulanmadı. M3U kataloğu değil."
+    },
+    {
+      "page": "https://yayinsistemi.com/kameralar/yerel-kanallar",
+      "status": "PUBLISHER_DIRECTORY_METADATA_ONLY",
+      "reported_entries": 21,
+      "reason": "Web oynatıcı dizininde 21 yerel TV ismi. Sağlayıcı IPTV bağlantısı hizmetini tanıtıyor, açık dizinde ayrı M3U kataloğu yayımlandığı doğrulanmadı."
     }
   ]
 }
