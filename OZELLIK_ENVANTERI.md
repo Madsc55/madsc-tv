@@ -47,3 +47,31 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 2027 MAIN: EPG çevrimdışı PR/manuel testleri korunarak çift push kaldırıldı; keşif istek dosyası istisnası ve tam durum kodlu onay ret regresyonu doğrulandı. Yerel 143/143; GitHub CI bekleniyor.
 
 - 2 Ocak 2027: `scripts/protected_playlist_audit.py` 39 numaralı salt-okunur denetimde HEPSİ/YEDEKLER birebir aktarım tekrarını da tespit eder. Grup dışındaki tüm metadata/program/URL eşit olmalıdır; farklı alternatif korunur, otomatik silme yoktur. İki yeni ağsız regresyon; GitHub sonucu bekleniyor.
+
+- 2 Ocak 2027, taslak #84: dinamik GitHub/GitLab kamuya açık katalog dosya adı metadata keşfi ve 156 kayıt envanteri (`scripts/dynamic_catalogue_sources.py`). Önceki 8/8 ağsız test ve PR CI #53226511990 başarılı; genişletilmiş 11/11 yerel test başarılı, yeni PR CI bekleniyor. MAIN'e alınmadı; katalog içeriği veya yayın/oynatma doğrulaması değildir.
+
+- 2 Ocak 2027 08:00: #84 bağımsız gerçek metadata kabul işi eklendi. Önceki 11/11 ağsız test PR CI #53239035711 başarılı. Birleşik canlı keşif workflow dosyası MAIN ile birebir aynı; gerçek metadata koşusu bekleniyor.
+
+- 2 Ocak 2027: #84 önceki gerçek kabul #53251692134 başarısız (47 depo, 0 dosya adı). Salt-okunur public metadata ve sınırlı sorgu bütçesi 13/13 ağsız testle geliştirildi; yeni CI bekleniyor. MAIN canlı keşif workflow dosyası değişmedi.
+
+- 2 Ocak 2027: #84 gerçek metadata kabulü #53263185229 2/2 başarılı (39 depo, 19 dosya adı, 0 API hatası). Güncel MAIN ile uyum çalışması yalnız taslakta; kanal listesi korunur ve yeni CI beklenir.
+
+- 2 Ocak 16:44: 20 terimli kaynak keşfi, günlük istek sınırları korunarak döngüsel tam sorgu kapsamı ve Türkçe dosya adı önceliği. Taslak #84; yeni gerçek metadata kabulü bekleniyor.
+
+- 2 Ocak 18:00 TSİ #84 taslak: 306 katalog hedefi için kayıt sayısı/depo ailesi ipucunu ayıran salt-okunur büyüme raporu. Bilinen proje/fork/kayıtsız metadata adayları ayrı; bağımsızlık ve yayın doğrulaması yok, registry yazmaz. CI bekleniyor.
+
+- 2 Ocak 18:20 TSİ #84: Türkçe alfabe karakter/sade yazım çiftleri ve dosya adı önceliği (33 arama terimi); yayın dili/izin/oynatma kanıtı değildir. CI bekleniyor.
+
+- 2 Ocak 18.27 TSİ #84: katalog dosyası güncelliği ayrı commit-tarih metadata örneklemesi, en fazla altı istek; yeni dosya/izin/oynatma kanıtı değildir. CI bekleniyor.
+
+- 2 Ocak 18.32 TSİ #84: kalan tarih kontrolü kapsamında 30 istek (120s) bounded metadata; aday kümesi özeti, 29 tekil yol testi; ortak 300s, 401/403/429 duruşu korunur. CI bekleniyor.
+
+- 2 Ocak 18.44 TSİ #84: mevcut upstream beyanı, fork ve bilinen depo ailelerini ayrı gösterip diğer Türkçe adayları ağaç bütçesinde önceliklendirir. CI bekleniyor.
+
+- 2 Ocak 18.54 TSİ #84: --query-batch 0..10 açık arama rotasyonu; ayrı PR denetimi ikinci grup ile aynı bütçeleri korur. CI bekleniyor.
+
+- 2 Ocak 19:24 TSİ: kullanıcı 306 hedefi için devam istedi. GitHub ağaç sha/GitLab id metadata ile 40/64 hex Git blob eşitlikleri aynı içeriğin kopyası olarak ayrılır; hatalı/eksik/çelişkili veya symlink kimlikleri gruplandırılmaz. Her yol ve dosya güncelliği korunur; farklı blob üst sınırı ile bağımsız kaynak/yayın onayı ayrıdır. 3 yeni ağsız regresyon, açık sorgu grubu 2 (önceki 1 yerine), aynı istek/süre bütçeleri. MAIN, kaynak kayıtları ve playlist değişmez; gerçek CI bekleniyor.
+
+- 2 Ocak 20:03 TSİ: kullanıcı 306 hedefli çalışmayı sürdürdü. 49 dosya / 19 depo köken incelemesi ledger'ı açık platform+depo kimliği ve sayım doğrulaması ile salt metadata sıralamasına bağlandı. Daha önce incelenenler silinmez, ancak sınırlı 12 ağaç isteğinde yeni depolar öne alınır. Sorgu grubu3, 4/9 arama, 12 ağaç ve 30 tarih sınırı aynı; iki yeni ağsız regresyon. Kaynak/playlist/medya alınmaz veya değiştirilmez; CI bekleniyor.
+
+- 2 Ocak 22:00 TSİ: #53334707949 34/34, 81 aday/32 depo ledger, 156 kayıt ve 306 hedef. Yeni uygun kayıt yok. Grup 7 salt metadata, CI bekleniyor.

@@ -1,0 +1,120 @@
+name: Türkçe katalog keşfi - bağımsız kabul
+on:
+  pull_request:
+    paths:
+      - 'scripts/dynamic_catalogue_sources.py'
+      - 'test_dynamic_catalogue_sources.py'
+      - 'madsc_akilli_kesif.py'
+      - 'raporlar/KATALOG_ADAY_KOKEN_INCELEMESI_20270102.json'
+      - '.github/workflows/dinamik-katalog-cevrimdisi.yml'
+      - '.github/workflows/madsc-birlesik-kesif.yml'
+permissions:
+  contents: read
+jobs:
+  cevrimdisi:
+    name: Katalog envanteri ve metadata regresyonları
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Test dosyalarını al
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Python ortamını hazırla
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ağsız katalog testlerini çalıştır
+        run: python3 -m unittest -v test_dynamic_catalogue_sources.py
+  metadata:
+    name: Kamuya açık katalog metadata kabulü
+    needs: cevrimdisi
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - name: Depo dosyalarını salt-okunur al
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Python ortamını hazırla
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sadece depo ve katalog dosya adı metadata ara
+        timeout-minutes: 6
+        env:
+          MADSC_METADATA_GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/dynamic_catalogue_sources.py --query-batch 7
+      - name: Korunan dosyaları ve gerçek metadata yanıtını doğrula
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("madsc_kesif/dynamic_catalogue_sources.json").read_text(encoding="utf-8"))
+          assert report["scope"] == "public_repository_metadata_only"
+          assert report["query_batch"] == 7
+          reviewed = report["reviewed_project_priority"]
+          ledger = json.loads(Path("raporlar/KATALOG_ADAY_KOKEN_INCELEMESI_20270102.json").read_text(encoding="utf-8"))
+          assert reviewed["ledger_repository_count"] == ledger["reviewed_repository_count"]
+          path_growth = report["catalogue_path_growth"]
+          assert path_growth["previously_reviewed_paths"] == ledger["reviewed_file_paths"]
+          assert path_growth["current_unique_candidate_paths"] == report["catalogue_paths_found"]
+          assert path_growth["new_candidate_paths"] + path_growth["previously_reviewed_in_current"] == path_growth["current_unique_candidate_paths"]
+          assert path_growth["cumulative_candidate_paths"] == path_growth["previously_reviewed_paths"] + path_growth["new_candidate_paths"]
+          assert path_growth["verified_new_sources"] == 0 and path_growth["registry_modified"] is False
+          print(json.dumps({"catalogue_path_growth":path_growth}, ensure_ascii=False))
+          assert reviewed["reviewed_repository_candidates"] + reviewed["unreviewed_repository_candidates"] == report["catalogue_repositories"]
+          assert reviewed["source_or_playback_verified"] is False
+          print(json.dumps({"reviewed_project_priority":reviewed}, ensure_ascii=False))
+          assert report["playlist_modified"] is False and report["playback_verified"] is False
+          assert report["channel_count"] is None
+          assert 0 <= report["turkish_character_filename_hint_count"] <= report["turkish_filename_hint_count"] <= report["catalogue_paths_found"]
+          identity = report["catalogue_content_identity"]
+          assert identity["candidate_paths"] == report["catalogue_paths_found"]
+          assert identity["identified_paths"] + identity["unidentified_paths"] == identity["candidate_paths"]
+          assert identity["known_distinct_blob_ids"] + identity["exact_duplicate_paths"] == identity["identified_paths"]
+          assert identity["distinct_content_upper_bound"] == identity["candidate_paths"] - identity["exact_duplicate_paths"]
+          assert identity["exact_duplicate_paths"] == sum(len(g["members"])-1 for g in identity["duplicate_groups"])
+          assert identity["duplicate_group_count"] == len(identity["duplicate_groups"])
+          assert identity["independence_verified"] is False and identity["source_or_playback_verified"] is False
+          print(json.dumps({"catalogue_content_identity":{k:v for k,v in identity.items() if k != "duplicate_groups"}}, ensure_ascii=False))
+          inv = report["configured_inventory"]
+          assert inv["registered"] == inv["legacy_selected"] + inv["registered_not_selected"]
+          assert inv["network_reads"] == 0
+          growth = report["source_growth"]
+          assert growth["verified_new_sources"] == 0 and growth["registry_modified"] is False
+          assert growth["independence_verified"] is False
+          assert sum(growth["catalogue_path_relation_counts"].values()) == report["catalogue_paths_found"]
+          assert sum(growth["registered_project_hint_sizes"].values()) + growth["unresolved_registry_project_hints"] == inv["registered"]
+          print(json.dumps({"source_growth":growth}, ensure_ascii=False))
+          freshness = report["file_freshness"]
+          assert freshness["source_or_playback_verified"] is False
+          assert sum(freshness["statuses"].values()) == freshness["candidate_paths"]
+          assert freshness["attempted"] <= freshness["request_limit"] == 30
+          assert len(freshness["candidate_set_sha256"]) == 64
+          print(json.dumps({"file_freshness":freshness}, ensure_ascii=False))
+          successful_trees = sum(row.get("tree_status") in ("METADATA_READ", "PARTIAL_METADATA") for row in report["candidates"])
+          summary = {"registered": inv["registered"], "legacy_selected": inv["legacy_selected"],
+                     "search_coverage": report["search_coverage"], "query_batch":report["query_batch"], "metadata_repositories": report["catalogue_repositories"],
+                     "catalogue_paths": report["catalogue_paths_found"], "turkish_filename_hints": report["turkish_filename_hint_count"], "turkish_character_hints": report["turkish_character_filename_hint_count"], "successful_trees": successful_trees,
+                     "time_budget_reached": report["time_budget_reached"],
+                     "errors": len(report["errors"]), "http_statuses": [e.get("http_status") for e in report["errors"]],
+                     "tree_http_statuses": [r.get("tree_http_status") for r in report["candidates"] if r.get("tree_http_status")],
+                     "github_authentication": report.get("github_authentication"), "media_access": False, "playlist_modified": False}
+          print(json.dumps(summary, ensure_ascii=False))
+          if successful_trees == 0 or report["catalogue_paths_found"] == 0:
+              raise SystemExit("Katalog dosya adı kabulü için gerçek metadata kanıtı yok; rapor saklandı.")
+          PY
+      - name: Metadata kabul raporunu sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dinamik-katalog-metadata-kabul
+          path: madsc_kesif/dynamic_catalogue_sources.json
+          if-no-files-found: error
+          retention-days: 14

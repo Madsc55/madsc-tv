@@ -1,11 +1,66 @@
+## 2 Ocak 2027 — Katalog köken incelemesi 81 aday
+- 22:00 TSİ: #53334707949 2/2 başarılı, 34/34 ağsız regresyon; 13 yeni güncel ayrı dosya yolu, üç depo. 81 dosya/32 depo köken ledger'ı; yeni uygun kayıt 0, 156/306. Önceki artifact 18480057307 doğrulandı. MAIN'in 72 arşiv ve beş logo düzeltmesi birebir korundu. Grup 7 farklı bounded metadata sorgusu; medya/playlist/kayıt değişikliği yok. Yeni CI bekleniyor.
+
 ## 2 Ocak 2027 — İBO YEDEKLER beş orijinal logo düzeltmesi
 - 21:14–21:15 TSİ kullanıcı DİM TV 720P, KANAL 32 720P, KANAL 53 1076P, PATİ TV 1080P ve TV 42 1080P logolarını düzeltme talimatı verdi. Yalnız bu beş YEDEKLER kaydında tvg-logo değişti. DİM TV resmî künye logosu https://www.dimtv.tv/wp-content/uploads/2020/08/favicon-1-300x300.png; KANAL 32 görseli https://television-live.com/uploads/posts/2026-02/thumbs/kanal32tv_c7158991_2.webp resmî site arama görseliyle eşleşen kırmızı üçgen; KANAL 53 yayıncı hesabı https://imagevisit.com/image/T4vjy1; PATİ TV https://www.ssportplus.com/canli-tv/ sağlayıcı orijinal sprite (100×66, x731 y372) aynen çıkartıldı; TV42 resmî https://www.tv42.com.tr/logo.png. Yerel PNG'ler görsel olarak doğrulandı. TV42 1080P hâlâ YEDEKLER'de; arşivdeki etiketsiz TV42 kaydına dokunulmadı. HEPSİ368, YEDEKLER52, tüm URL/ID/isim/sıra aynı; İBO görünümü kullanıcı yenilemesi sonrası doğrulanabilir. Önceki commit db386b20e1648b4c83e803eb3d25120792af8e4f.
 
 ## 2 Ocak 2027 — YEDEKLER 72 kırmızı çarpılı kayıt arşive taşındı
 - 21:04 TSİ kullanıcı 12 ekran görüntüsünün bitmesini teyit etti ve kırmızı çarpılı kayıtların çalışmadığını bildirdi. 124 YEDEKLER kaydından tam 72 kayıt konum ve ad eşleşmesiyle OWNER_REPORTED_NOT_WORKING olarak `madsc_kesif/ibo_yedekler_calismayan_20270102_210403.json` arşivine taşındı. Kırmızı çarpılı YEDEKLER KAYİ TV ve TEBA TV de dahil. Yalnız ilk VİZYON 58 TV işaretli; ikinci VİZYON 58 kaydı korundu. Kalan 52 kayıt aynı sıra ve içerikte; yalnız YEDEKLER sayaçları güncellendi. HEPSİ 368, diğer 13 kategori ve kayıtlar birebir korundu. Fiziksel kayıt 504→432; kullanıcı bildirimi esas, canlı yayın testi yok. Geri alma için önceki commit e87bfa9b2800208f02063f22bcccdcff6bf6c6f0.
 
+## 2 Ocak 2027 — Katalog aday farkı otomatik rapor
+- 2 Ocak 20:17 TSİ: 66 aday / 27 repo ledger'ına altı yeni repo ve 10 yol önceki kanıtlarla eklendi. Önceki kesin metadata yolu ile yeni yol karşılaştırması artık otomatik raporlanır; aynı repo içindeki farklı dosya yolu yeni aday olabilir, gerçek onaylanmış katalog değildir. Bir ağsız regresyon, sorgu grubu5; mevcut istek/süre sınırı, MAIN/playlist/medya değişmez.
+
+## 2 Ocak 2027 — İnceleme ledgerı 56 aday
+- 2 Ocak 20:08 TSİ: kullanıcı devam. Önceki gerçek #53329079868 sonucundaki iki repo/yedi yolu inceleme ledger'ına eklendi (21 repo, 56 yol); 3 Türkçe adlı adayın köken kanıtı yok, 4 dil/kategori belirsiz. Bu ledger'da aynı platform/depo/dosya yolu iki kez sayılmaz; geçersiz yol reddedilir, bir ağsız regresyon. Sorgu grubu4, aynı istek ve zaman sınırı; registry/MAIN/playlist değişmez ve medya alınmaz. Gerçek CI bekleniyor.
+
+## 2 Ocak 2027 — İncelenen depoları yeniden tarama önceliği
+- 2 Ocak 20:03 TSİ: kullanıcı 306 hedefli çalışmayı sürdürdü. 49 dosya / 19 depo köken incelemesi ledger'ı açık platform+depo kimliği ve sayım doğrulaması ile salt metadata sıralamasına bağlandı. Daha önce incelenenler silinmez, ancak sınırlı 12 ağaç isteğinde yeni depolar öne alınır. Sorgu grubu3, 4/9 arama, 12 ağaç ve 30 tarih sınırı aynı; iki yeni ağsız regresyon. Kaynak/playlist/medya alınmaz veya değiştirilmez; CI bekleniyor.
+
+## 2 Ocak 2027 — 49 katalog adayının köken incelemesi
+- 2 Ocak 19:46 TSİ: dört gerçek metadata koşusunda bulunan 19 depo / 49 farklı katalog yolu topluca köken/kapsam incelemesi tamamlandı. 33 mevcut upstream türevi (bunlara 3 birebir blob kopyası dahil), 3 erişim anahtarı mekanizmalı, 3 karışık kapsam, 1 radyo, 1 eski, 8 kanıtı eksik. Ayrıca Broadcast Atlas, M3U.codes ve M3U.co.uk web kaynak sayfaları incelendi; yeni bağımsız uygun katalog kanıtı yok. Ayrıntı makine okunur `raporlar/KATALOG_ADAY_KOKEN_INCELEMESI_20270102.json`; yalnız metadata, aday dosyaları/medya alınmadı. 156 kayıt ve playlist değişmedi, 306 hedef 150 açık.
+
 ## 2 Ocak 2027 — İki yeni resmî IPTV kaydı YEDEKLER'e
 - 19:05 TSİ kullanıcı bulunan kanalları YEDEKLER'e ekleme talimatı verdi. ASF TV ve İKRA TV, kendi sitelerinde dış IPTV oynatıcıları için açıkça sundukları HLS adresleriyle eklendi. Kaynak: https://www.asftv.com.tr/ ve https://ikratv.com/canli-yayin. Her iki sayfada da yayımlanan oynatıcı alanı doğrulandı; yayın gövdesi/segment/medya alınmadı. İBO cihaz sonucu ve ölçülmüş çözünürlük bilinmiyor; bu nedenle isimlere çözünürlük etiketi tahmin edilmedi. Resmî sitelerin bildirdiği logo adresleri eklendi (İKRA PNG başlığı 200, ASF logo HEAD HTML döndürdü; görünüm henüz doğrulanmadı). Güncel liste ve ilgili çalışmayan arşivlerde iki isme/adrese rastlanmadı. HEPSİ 368 değişmedi, YEDEKLER 122→124, 502→504 fiziksel kayıt. Yalnız yeni iki satır çifti ve YEDEKLER sayaçları, Türkçe alfabetik sıra; diğer kayıtlar birebir korundu. Önceki sürüm 119afd925f75bc8d7f3a8a93e206d0baf38ceb62; yapısal GitHub kontrolleri bekleniyor. 306 uygun katalog hedefi ayrı devam ediyor.
+
+## 2 Ocak 2027 — Katalog birebir kopya ayıklama (taslak)
+- 2 Ocak 19:24 TSİ: kullanıcı 306 hedefi için devam istedi. GitHub ağaç sha/GitLab id metadata ile 40/64 hex Git blob eşitlikleri aynı içeriğin kopyası olarak ayrılır; hatalı/eksik/çelişkili veya symlink kimlikleri gruplandırılmaz. Her yol ve dosya güncelliği korunur; farklı blob üst sınırı ile bağımsız kaynak/yayın onayı ayrıdır. 3 yeni ağsız regresyon, açık sorgu grubu 2 (önceki 1 yerine), aynı istek/süre bütçeleri. MAIN, kaynak kayıtları ve playlist değişmez; gerçek CI bekleniyor.
+
+## 2 Ocak 2027 — Aynı gün farklı arama terimi grubu
+- Kullanıcı 18:54 TSİ devam dedi. 33 terimin ilk grubu bugün incelendi; #84 açık sınırlı --query-batch ile ikinci grup, sabit temel terim dışında farklı sorgular; 4/9 arama, 12 ağaç, 30 tarih, ortak süre ve erişim duruşları aynen. Önceki 26/26 #53319713400 başarılı; beş yeni depodan altı dosya adayı, uygun yeni kayıt yok. Yeni CI bekleniyor. Registry ve playlist değişmez.
+
+## 2 Ocak 2027 — Açık upstream beyanı ile yeni kaynak önceliği
+- Kullanıcı 18:44 TSİ bağımsız kaynak keşfine devam dedi. 29/29 tarih + artifact köken analizinde 24 iptv-org türevi, 1 eski, 4 doğrulanmamış. #84 depo açıklamasında açık 'built/rebuilt/derived from' vb. kayıtlı kaynak beyanları ayrı ipucu; mevcut/proje türevi/fork önceliği düşürülür, Türkçe ad ipuçları öncelik, 12 ağaç/4/9 arama sınırı korunur. Metadata ipucu bağımsızlık/izin kanıtı değildir. Önceki 24/24 #53318241550 başarılı; iki yeni fixture ve CI bekleniyor. Registry ve playlist değişmez.
+
+## 2 Ocak 2027 — Kalan katalog tarihlerini tek bounded koşuda tamamla
+- Kullanıcı 18:32 TSİ devam emri verdi. Önceki #53317655387 23/23, 6 tarih (5 son 7 gün, 1 eski), 23 kontrol bekliyordu. #84 salt-okunur tarih metadata bütçesi 30 istek/120s, ortak 300s sınırı, hız/erişim reddinde dur; aday kümesi SHA256 ve 29 tekil yol fixture ile sonuçlar artık doğrulanır. Önceki artifact dosya içeriğine erişilmediğinden yeni koşu kendi tam kümesinin tarihlerine göre raporlanır; önceki 6 ile toplanmaz. MAIN, kaynak ve playlist yazılmaz. CI bekleniyor.
+
+## 2 Ocak 2027 — Katalog dosyası güncelliği, depo güncelliğinden ayrı
+- Kullanıcı 18:27 TSİ güncel/yeni kaynakların doğrulanmasını istedi. #84 salt-okunur list-commits metadata ile en fazla altı aday dosyanın son commit tarihini 7/30/90/90+ gün olarak ayırır. Eski, gelecekteki, hatalı ve denenmemiş tarihler açık; kaynak/oynatma doğrulanmış sayılmaz, playlist/registry yazılmaz. Önceki 19/19 ve 2/2 #53316911773 gerçek başarılı; yeni dört fixture ve CI bekleniyor.
+
+## 2 Ocak 2027 — Türkçe alfabe ve karakterli/karaktersiz katalog adları
+- Kullanıcı 18:20 TSİ Türkçe alfabe ve karakterleri özellikle istedi. #84 arama terimleri 20→33; Türkçe/sade yazım çiftleri, birleşik ad ipuçları ve gerçek Türkçe karakter içeren uygun adlara sıralama önceliği. Şifreli/ücretli/yabancı/radyo adları normalize edilerek reddedilir. Ağ bütçeleri değişmedi; önceki 17/17 #53314172657 sonucu başarılı, yeni iki fixture ve CI bekleniyor. Registry ve playlist değişmez.
+
+## 2 Ocak 2027 — 306 kaynak hedefi ve proje ailesi ayrımı
+- Taslak #84, mevcut adres kaydı/URL tabanlı depo ailesi ipucu, bilinen proje/fork/kayıtsız aday sınıflaması; yeni içerik veya izin doğrulaması yok, kaynak sayısı ve playlist değişmedi. İki yeni fixture, gerçek CI bekleniyor. Önceki 15/15 koşu #53305824155 başarı kayıtlı.
+
+## 2 Ocak 2027 — Türkçe katalog arama sözlüğü genişletmesi (#84)
+- 9→20 sorgu terimi: TR IPTV M3U/M3U8, Türkiye IPTV, Türkçe TV, Türk kanalları, diaspora/İsveç ve İngilizce karşılıklar. Mevcut 4 GitHub/9 GitLab günlük bütçesi ile tüm terimlerin döngüsel kapsamı ve Türkçe dosya adı aday önceliği test ediliyor. Önceki #53273142661 iki iş başarılı (39 depo /19 dosya adı). Yeni koşu yalnız kamuya açık metadata, yayın/medya/playlist değişmez.
+
+## 2 Ocak 2027 — Katalog keşfi gerçek kabul ve MAIN uyumu (taslak #84)
+- 10:00 TSİ gerçek GitHub kabulü [#53263185229](https://github.com/Madsc55/madsc-tv/actions/runs/53263185229) 2/2 başarılı: 13/13 ağsız test, 39 depo adayı, 19 katalog dosya adı, 12/12 GitHub ağaç yanıtı, 0 API hatası; artifact 18451318868. Bu yalnız metadata kanıtıdır, yayın oynatma veya 156 kaynağın tamamına erişim değildir.
+- 11:35 TSİ: güncel MAIN `81c39bd42195fd8cfb8c668f2ceb2435b139b9fe` ile taslak birleştirme; kullanıcının 14 çalışmayan kayıt arşivi ve diğer bütün güncel liste verileri korunur. Canlı keşif workflow'u değiştirilmedi. Yeni GitHub PR kontrolü bekleniyor.
+
+## 2 Ocak 2027 — Katalog metadata bütçesi ve resmî salt-okunur erişim (taslak #84)
+- 08:04 TSİ gerçek PR koşusu #53251692134: 47 depo adayı/0 katalog dosya adı; GitHub erişim engelinde durdu, GitLab 9/9 yanıt, kabul başarısız. Birim testi yeşil, artifact 18446592734. MAIN ve korunan dosyalar değişmedi.
+- 10:00 TSİ: Github Actions resmî salt-okunur token yalnız public metadata sorgusu için kullanılacak; GitLab'a iletilmez, reddedilen erişim tekrarlanmaz. Dört GitHub arama/12 ağaç bütçesi, günlük dönüş, HTTP durumları. 13/13 yerel ağsız test başarılı; gerçek GitHub kabulü bekleniyor. Mevcut canlı workflow MAIN ile aynı, yayın testi yok.
+
+## 2 Ocak 2027 — Bağımsız katalog metadata kabulü (taslak #84)
+- 06:00 TSİ geliştirmesi 11/11 ağsız test ve gerçek GitHub PR CI [#53239035711](https://github.com/Madsc55/madsc-tv/actions/runs/53239035711) başarılı (`fbcdb68447c1f306b813f1952df7d98d6844db5c`).
+- 08:00 TSİ: PR'a ayrı yalnız okunur gerçek depo/dosya-adı metadata kabul işi eklendi. Birleşik keşif workflow dosyası MAIN ile birebir aynı; mevcut canlı iş bu koşuda tetiklenmez. Metadata raporu artifact, korunan dosyada değişiklik yok, gerçek katalog dosya adı kanıtı olmadan kabul geçmez. Yeni koşu bekleniyor; MAIN'e birleşme yapılmadı.
+
+## 2 Ocak 2027 — Dinamik katalog keşfi (taslak PR #84, MAIN değişmedi)
+- 04:00 TSİ: 156 tanımlı katalog, 14 seçili ve 142 seçilmemiş kaynak ağsız envanterle doğrulandı; 8/8 yerel test ve gerçek GitHub PR koşusu [#53226511990](https://github.com/Madsc55/madsc-tv/actions/runs/53226511990) başarılı (`d4fbac636c71151dd01d5365b9ebcff6e55920d9`).
+- 06:00 TSİ: GitLab kamuya açık depo ağacı dosya adı metadata keşfi, diaspora/Avrupa sorguları, kısmi sonuç/erişim/süre sınır raporu eklendi; 11/11 ağsız birim test başarılı. Yeni commit için GitHub testi bekleniyor. Katalog içeriği/yayın adresi/medya alınmadı; 156 kaynağın canlı taraması veya kanal doğrulaması yapılmadı. Ana liste, yedekler, logo, arşiv ve mevcut zamanlama aynı. Sıradaki iş PR CI, izole metadata raporunun işleyişi ve kabul koşullarının doğrulanması.
 
 ## 2 Ocak 2027 — İki görüntüde 10 yeni çalışmayan YEDEKLER kaydı
 - 11:59:38 TSİ kullanıcı kırmızı çarpılı 10 kaydı çalışmayanlara taşıma emri verdi: EURO 90 TV, FLASH HABER 1080P FHD, FLASH HABER HD, FLASH TV, GRT, GRT, GZT TV, HUNAT TV, İSTANBUL SES TV, KANAL 7. İki farklı GRT de işaretli; yalnız ilk KANAL 7 kırmızı, ikinci KANAL 7 yeşil ve aynen korundu. Konumlar ve tam kayıt `madsc_kesif/ibo_yedekler_calismayan_20270102_115938.json` arşivinde OWNER_REPORTED_NOT_WORKING. Önceki 15 kayıttan sonra YEDEKLER 132→122; HEPSİ 368, ALTAS TV ve bütün diğer kayıt/alternatifler korundu. Geri dönüş `042b2919d4ddb2884932267166bdde1e1f72c9de`; GitHub yapısal denetimleri bekleniyor. Canlı test yok.

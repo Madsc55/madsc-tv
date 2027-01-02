@@ -1,0 +1,48 @@
+# Dinamik katalog kaynak keşfi (taslak)
+
+2 Ocak 2027: Mevcut sistem 156 tanımlı katalogdan 14'ünü aktif olarak çekmektedir. Bu ek aşama, GitHub ve GitLab kamuya açık depo metadata aramasını son 90 güne göre yürütür. GitHub'da sınırlı sayıda depo ağacından M3U/M3U8 dosya yollarını keşfeder; GitLab için depo metadata adaylarını döndürür. İçerik, yayın adresi, medya, kimlik veya oynatma doğrulanmaz. Her sonuç SOURCE_CANDIDATE_NOT_VERIFIED olarak kalır.
+
+Mevcut birleşik keşif iş akışı ile rapor aşaması aynı dalda hazırlanmıştır; yeni cron açılmaz; PR'a özel ağsız test ayrı workflow ile doğrulanır. Çıktı yalnız madsc_kesif/dynamic_catalogue_sources.json dosyasıdır. Mevcut listeler, kanal arşivleri, otomatik aktarım ve güvenlik şartları değişmez. Yeni bulunan kaynaklar mevcut canlı test motoruna otomatik verilmez. Hedef ilk aşamada güncel ve gelecekte değerlendirilebilecek katalog kaynaklarını görünür kılmaktır. Ağ veya rate-limit engelleri raporda görünür.
+
+İzole 5/5 unittest başarılı: dosya yolu kapsamı, API sınırı, tekrar ve güncellik filtresi, rate-limit duruşu, kapsam dışı/özel depo ayıklama. Canlı iş akışı doğrulanmadı; MAIN değişmedi. Dünya çapında tüm kaynaklara erişim veya yeni kanal bulunduğu iddia edilmez.
+
+2 Ocak 04:00 TSİ: Kaynak seçiminin 156/14 farkını görünür kılmak için mevcut Python kayıt tablosu ve seçim koşulu AST ile ağsız okunur; tüm kayıtlar seçilen/seçilmeyen olarak sınıflanır. Bozuk API yanıtı ve zaman aşımı raporlanır. PR için ayrı salt-okunur çevrimdışı kontrol eklendi; mevcut otomasyon saatleri değişmedi. Yeni kataloglar veya yayınlar otomatik alınmaz. Gerçek GitHub CI #53226511990 başarılı.
+Ağsız gerçek denetim: 8/8 test başarılı; 156 kayıt, 156 farklı katalog adresi, 14 seçili, 142 seçilmemiş; ağ isteği 0. [GitHub PR testi #53226511990](https://github.com/Madsc55/madsc-tv/actions/runs/53226511990) başarılı.
+
+2 Ocak 06:00 TSİ: GitLab'ın [kamuya açık depo ağacı API'si](https://docs.gitlab.com/api/repositories/) yalnız dosya adı metadata keşfine eklendi. GitHub/GitLab platform sınırları, süre bütçesi, sayfa kısmi sonuçları, atlanan ve rate-limit nedeniyle durdurulan depo durumları raporlanır. Diaspora ve Avrupa arama terimleri eklendi. Ülke/dil katalog dosya adları dahil edilir, tekil stream manifestleri dahil edilmez. İçerik, yayın adresi veya medya alınmaz. Önceki 8/8 CI başarısı güncel kapsam için tekrar doğrulanmalıdır.
+11/11 çevrimdışı test başarıyla tamamlandı. [GitHub PR CI #53239035711](https://github.com/Madsc55/madsc-tv/actions/runs/53239035711) başarılı.
+
+2 Ocak 08:00 TSİ: Gerçek metadata erişim kabulü için PR'a ayrı salt-okunur iş eklendi; ağsız testten sonra yalnız kamuya açık depo arama/dosya adı API'leri çağrılır. Hiçbir M3U dosya içeriği, manifest, yayın/medya isteği, erişim anahtarı veya playlist yazma yok. En az bir gerçek dosya adı metadata kanıtı yoksa kabul başarısız; rapor GitHub artifact olarak saklanır. Birleşik canlı keşif workflow dosyası MAIN sürümüne birebir geri alındı; kabul bu mevcut işi tetiklemez veya geciktirmez. Yeni gerçek kabul sonucu bekleniyor.
+
+2 Ocak 08:04 TSİ: [Gerçek PR koşusu #53251692134](https://github.com/Madsc55/madsc-tv/actions/runs/53251692134) birim testi başarılı, metadata kabulü başarısız; 47 depo adayı, 0 dosya yolu. GitHub 6 deneme/5 yanıt; erişim engelinde durdu. GitLab 9/9 yanıt, ağaç isteği 0. Rapor artifact 18446592734.
+2 Ocak 10:00 TSİ: Resmî GitHub Actions salt-okunur token yalnız public GitHub metadata API için kullanılabilir; GitLab'a iletilmez, özel depolar reddedilir; erişim reddinde token değiştirme/tekrar yok. GitHub arama bütçesi dört, ağaç bütçesi 12; Türkçe temel sorgu sabit, diğerleri günlük döner. Gerçek HTTP durumları raporda görünür. Birleşik canlı workflow MAIN ile aynı. Yeni koşu bekleniyor.
+
+2 Ocak 16:44 TSİ: kullanıcı 156 kaynaktan daha fazla Türk isimli kaynak istiyor. 9→20 arama terimi; TR IPTV M3U/M3U8, Türkiye/Türkçe, Turkish IPTV, diaspora ve Türk kanalları yazım alternatifleri. GitHub 4 ve GitLab 9 istek bütçesi korunur, tüm terimler ardışık günlerde (7 ve 3 gün) kapsanacak şekilde döner. Türkçe işaretli dosya adları yalnız metadata sıralama önceliği, içerik veya oynatma kanıtı değildir; dosya sayısı ayrı raporlanır. Kaynak/playlist yazma yok, gerçek CI bekleniyor.
+
+2 Ocak 18.00 TSİ: kullanıcı 306 hedefini belirledi. Mevcut katalog adresleri ile URL yapısından çıkarılan depo ailesi ipuçları ayrı sayılır. GitHub raw ve GitHub Pages aynı olası depo ailesinde; bilinen mevcut projeler, fork/mirror ipucu ve kayıtsız depo adayları ayrı sınıflanır. Yeni dosya adları veya farklı depolar bağımsız içerik/yetki kanıtı değildir. 306 hedefi için gerçek kayıt farkı gösterilir; metadata-only raporu 0 doğrulanmış yeni kaynak, 0 otomatik kayıt değişikliği verir. Yeni iki ağsız regresyon ve gerçek CI bekleniyor.
+
+2 Ocak 18:20 TSİ: kullanıcı Türkçe alfabe karakterlerinin de aranmasını istedi. 33 ayrı sorgu, noktalı/noktasız I ve ç/ğ/ö/ş/ü eşleştirmesi, birleşik Türkçe adlar ve gerçek Türkçe harfli uygun katalog ipuçları ayrı sayılır. Şifreli/ücretli/yabancı/radyo adlı dosyalar normalize edilmiş ad filtresinde elenir; gerçek içerik doğrulaması değildir. 4/9 çağrı sınırı aynı; tüm sorgu döngüsü GitHub 11, GitLab 4 ardışık gün. Yeni CI bekleniyor. Önceki proje aileleri kabulü #53314172657 17/17 ve 2/2 başarılı.
+
+2 Ocak 18.27 TSİ: kullanıcı güncel ve yeni katalog istedi. [GitHub list commits](https://docs.github.com/rest/commits/commits) ve [GitLab commits](https://docs.gitlab.com/api/commits/) path/ref filtreli per_page=1 metadata örneklemesi (6 istek, 45 saniye ve ortak mevcut 300 saniye bütçesi). Kimlik/medya/playlist/commit diff erişimi yok; yalnız son geçerli commit tarihi ve yaş grubu saklanır. 7/30/90/90+ gün, erişim engeli ve atlananlar ayrılır; repo güncelliği tek başına dosya güncelliği değildir. Yeni CI bekleniyor.
+
+2 Ocak 18.32 TSİ: önceki 6/29 tarih örneklemesi #53317655387 gerçek başarılı; kalan 23 kontrol için tek metadata koşusunun tarih bütçesi 30 istek/120s, ortak 300s sürenin içinde. Aday seti SHA256 kayıtlı; tekrarlanan dosyalar tekil, herhangi bir erişim/rate-limit reddi durur. Önceki sonuçla toplanmaz; yeni gerçek kümenin kapsamı ayrı raporlanır. Kaynak/izin/oynatma doğrulanmış sayılmaz. CI bekleniyor.
+
+2 Ocak 18.44 TSİ: artifact 18474400373 köken incelemesi: 24 iptv-org türevi, 1 eski, 4 uygunluğu doğrulanmamış. Açık depo açıklaması upstream beyanı yalnız metadata ipucu; kayıtlı/fork/türev ipuçları ağaç sıralamasında geri alınır, Türkçe adaylara öncelik. Tüm bulunan depolar raporda kalır, bağımsızlık ve aktarım onayı verilmez. İstek bütçeleri aynen. Önceki #53318241550 24/24 başarılı; yeni CI bekleniyor.
+
+2 Ocak 18.54 TSİ: kullanıcı devam dedi; aynı gün tekrar aynı sorgular yerine açık sınırlı query-batch 1, temel sorgu dışında önceki gruptan farklı terimler. İstek sayısı ve erişim reddinden sonra duruş korunur, MAIN veya otomatik zamanlama değişmez. Yeni CI bekleniyor.
+
+2 Ocak 19:24 TSİ: kullanıcı 306 hedefi için devam istedi. GitHub ağaç sha/GitLab id metadata ile 40/64 hex Git blob eşitlikleri aynı içeriğin kopyası olarak ayrılır; hatalı/eksik/çelişkili veya symlink kimlikleri gruplandırılmaz. Her yol ve dosya güncelliği korunur; farklı blob üst sınırı ile bağımsız kaynak/yayın onayı ayrıdır. 3 yeni ağsız regresyon, açık sorgu grubu 2 (önceki 1 yerine), aynı istek/süre bütçeleri. MAIN, kaynak kayıtları ve playlist değişmez; gerçek CI bekleniyor.
+
+
+2 Ocak 19:46 TSİ: dört gerçek metadata koşusunda bulunan 19 depo / 49 farklı katalog yolu topluca köken/kapsam incelemesi tamamlandı. 33 mevcut upstream türevi (bunlara 3 birebir blob kopyası dahil), 3 erişim anahtarı mekanizmalı, 3 karışık kapsam, 1 radyo, 1 eski, 8 kanıtı eksik. Ayrıca Broadcast Atlas, M3U.codes ve M3U.co.uk web kaynak sayfaları incelendi; yeni bağımsız uygun katalog kanıtı yok. Ayrıntı makine okunur `raporlar/KATALOG_ADAY_KOKEN_INCELEMESI_20270102.json`; yalnız metadata, aday dosyaları/medya alınmadı. 156 kayıt ve playlist değişmedi, 306 hedef 150 açık.
+
+2 Ocak 20:03 TSİ: kullanıcı 306 hedefli çalışmayı sürdürdü. 49 dosya / 19 depo köken incelemesi ledger'ı açık platform+depo kimliği ve sayım doğrulaması ile salt metadata sıralamasına bağlandı. Daha önce incelenenler silinmez, ancak sınırlı 12 ağaç isteğinde yeni depolar öne alınır. Sorgu grubu3, 4/9 arama, 12 ağaç ve 30 tarih sınırı aynı; iki yeni ağsız regresyon. Kaynak/playlist/medya alınmaz veya değiştirilmez; CI bekleniyor.
+
+2 Ocak 20:08 TSİ: kullanıcı devam. Önceki gerçek #53329079868 sonucundaki iki repo/yedi yolu inceleme ledger'ına eklendi (21 repo, 56 yol); 3 Türkçe adlı adayın köken kanıtı yok, 4 dil/kategori belirsiz. Bu ledger'da aynı platform/depo/dosya yolu iki kez sayılmaz; geçersiz yol reddedilir, bir ağsız regresyon. Sorgu grubu4, aynı istek ve zaman sınırı; registry/MAIN/playlist değişmez ve medya alınmaz. Gerçek CI bekleniyor.
+
+2 Ocak 20:17 TSİ: 66 aday / 27 repo ledger'ına altı yeni repo ve 10 yol önceki kanıtlarla eklendi. Önceki kesin metadata yolu ile yeni yol karşılaştırması artık otomatik raporlanır; aynı repo içindeki farklı dosya yolu yeni aday olabilir, gerçek onaylanmış katalog değildir. Bir ağsız regresyon, sorgu grubu5; mevcut istek/süre sınırı, MAIN/playlist/medya değişmez.
+
+
+## 2 Ocak 2027 — Katalog köken incelemesi 81 aday
+- 22:00 TSİ: #53334707949 2/2 başarılı, 34/34 ağsız regresyon; 13 yeni güncel ayrı dosya yolu, üç depo. 81 dosya/32 depo köken ledger'ı; yeni uygun kayıt 0, 156/306. Önceki artifact 18480057307 doğrulandı. MAIN'in 72 arşiv ve beş logo düzeltmesi birebir korundu. Grup 7 farklı bounded metadata sorgusu; medya/playlist/kayıt değişikliği yok. Yeni CI bekleniyor.
+

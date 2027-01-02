@@ -1,0 +1,783 @@
+{
+  "checked_at": "2027-01-02T19:00:00Z",
+  "scope": "catalogue_path_and_public_repository_readme_metadata_only",
+  "target": 306,
+  "registered": 156,
+  "verified_new_catalogues": 0,
+  "reviewed_repository_count": 32,
+  "reviewed_file_paths": 81,
+  "status_counts": {
+    "ESKİ": 1,
+    "KARIŞIK_KAPSAM": 16,
+    "MEVCUT_TÜREV": 33,
+    "KANIT_EKSİK": 21,
+    "ERİŞİM_ANAHTARI": 3,
+    "RADYO": 1,
+    "DİL_KAPSAMI_BELİRSİZ": 5,
+    "ÖRNEK_DOSYA": 1
+  },
+  "registry_modified": false,
+  "playlist_modified": false,
+  "source_or_playback_verified": false,
+  "previous_run_ids": [
+    53318241550,
+    53319713400,
+    53320805927,
+    53324407171,
+    53329079868,
+    53329589957,
+    53330800174,
+    53334707949
+  ],
+  "rows": [
+    {
+      "repo": "K3rimoff/IPTV",
+      "path": "Tur.m3u",
+      "status": "ESKİ",
+      "why": "Son dosya değişimi 250 gün önce; hedef son 90 gün.",
+      "readme_sha": null,
+      "platform": "github"
+    },
+    {
+      "repo": "K3rimoff/IPTV",
+      "path": "Aze.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "Azerbaycan dosya adı, Türkçe kapsam ve yayıncı kanıtı yok.",
+      "readme_sha": null,
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/all.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/animation.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/animation_hd.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/animation_sd.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/auto.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/auto_hd.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/auto_sd.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/business.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/business_hd.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/business_sd.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/culture.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/culture_hd.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/culture_sd.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/documentary.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/documentary_hd.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/documentary_sd.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/education.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/education_hd.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/education_sd.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "IMAN-Py/open-tv-atlas",
+      "path": "playlists/tur/entertainment.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org kaynaklarından günlük üretilen dil/kategori/kalite kesitleri; yayın haklarını kod lisansı kapsamıyor.",
+      "readme_sha": "8baad40a8d615ad9f24a61e85e1a2e54b615b9f0",
+      "platform": "github"
+    },
+    {
+      "repo": "admineren/tr-iptv",
+      "path": "playlist.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "Önceki incelemede yayın sayfasından çıkarım; dış oynatıcı kanıtı yok.",
+      "readme_sha": "60b5d70d17a5d9ad78fce87bb512059c8727fcee",
+      "platform": "github"
+    },
+    {
+      "repo": "FeridunN12/ibo-iptv-playlist",
+      "path": "combined.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iki mevcut kamu kataloğunun Türkçe/Rusça birleştirmesi.",
+      "readme_sha": "0dd6b5b0521cdf7f6d9d1daeccbaf7878090727d",
+      "platform": "github"
+    },
+    {
+      "repo": "FeridunN12/ibo-iptv-playlist",
+      "path": "docs/combined.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iki mevcut kamu kataloğunun Türkçe/Rusça birleştirmesi.",
+      "readme_sha": "0dd6b5b0521cdf7f6d9d1daeccbaf7878090727d",
+      "platform": "github"
+    },
+    {
+      "repo": "mammadow/az-tr-iptv",
+      "path": "dist/playlist.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README: Azerbaycan, Türkiye, Rusya gibi gruplardan türetilen karma liste.",
+      "readme_sha": "fe421e79bdaa1b14041790a9329b9cecbdbfc1f1",
+      "platform": "github"
+    },
+    {
+      "repo": "YananHelena/iptvson",
+      "path": "playlist.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "Önceki köken denetiminde iptv-org türevi; bu tur README erişilmedi.",
+      "readme_sha": null,
+      "platform": "github"
+    },
+    {
+      "repo": "Conakry-DT/epg",
+      "path": "tr-tidox.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "Önceki köken denetimi iptv-org türevi.",
+      "readme_sha": "dd1553197d74a5f50b92d4ce97e59bf56c293de3",
+      "platform": "github"
+    },
+    {
+      "repo": "Conakry-DT/epg",
+      "path": "qazim-tidox.m3u",
+      "status": "ERİŞİM_ANAHTARI",
+      "why": "Önceki Qazim upstream incelemesinde token korumalı akışlar.",
+      "readme_sha": "dd1553197d74a5f50b92d4ce97e59bf56c293de3",
+      "platform": "github"
+    },
+    {
+      "repo": "AegeanWorks/TR-IPTV",
+      "path": "tr-merged.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org, suphero, zek gist ve Free-TV derlemesi; yayın hakları yayıncılarda.",
+      "readme_sha": "3ad9318717c8a275f88cea05b9efafe3f58b58a8",
+      "platform": "github"
+    },
+    {
+      "repo": "AegeanWorks/TR-IPTV",
+      "path": "tr-verified.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org, suphero, zek gist ve Free-TV derlemesi; yayın hakları yayıncılarda.",
+      "readme_sha": "3ad9318717c8a275f88cea05b9efafe3f58b58a8",
+      "platform": "github"
+    },
+    {
+      "repo": "haberizmahaber/radyogunes-turkiye-iptv-m3u",
+      "path": "turkiye.m3u",
+      "status": "RADYO",
+      "why": "Resmî görsel radyo ve sesli radyo; kullanıcı radyo istemiyor.",
+      "readme_sha": "31b250cb6ba7c3c785ce5bd4047c02a864c7080b",
+      "platform": "github"
+    },
+    {
+      "repo": "burccelikogludev-gh/turkiye-iptv-playlist",
+      "path": "ulusal.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README yalnız genel ücretsiz ulusal liste beyanı, yayıncı kökeni yok.",
+      "readme_sha": "176d4ef8835795571977ef5b74695d367fc6e0ef",
+      "platform": "github"
+    },
+    {
+      "repo": "McRizzz/German-Turkish-iptv-playlist",
+      "path": "german-turkish-channels.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "Almanca/Türkçe karma katalog; önceki metadata incelemesi, Türkçe filtre kanıtı yok.",
+      "readme_sha": "df427d484e0333004a45f0a0bd50252988fd59e6",
+      "platform": "github"
+    },
+    {
+      "repo": "merabamayk/turkey-iptv",
+      "path": "turkey.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README erişilmedi; köken kanıtı yok.",
+      "readme_sha": null,
+      "platform": "github"
+    },
+    {
+      "repo": "aliturkmen35-cpu/tr-kanallar",
+      "path": "sources/tr_playlist.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README resmi ücretsiz yayın iddiası, bot resmi sayfalardan adres çıkarıyor; dış oynatma yetkisi ayrıca doğrulanmadı.",
+      "readme_sha": "ef9d8bf5edb235b3ed3194b6535a46b47c53de7d",
+      "platform": "github"
+    },
+    {
+      "repo": "umutderler66/turkiye-iptv-m3u-m3u8",
+      "path": "cocuk.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org/Famelack türevi; altı yol üç birebir Git blob çifti.",
+      "readme_sha": "1955fcb552e0609f593fc89b89727354d273b807",
+      "platform": "github"
+    },
+    {
+      "repo": "umutderler66/turkiye-iptv-m3u-m3u8",
+      "path": "cocuk.m3u8",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org/Famelack türevi; altı yol üç birebir Git blob çifti.",
+      "readme_sha": "1955fcb552e0609f593fc89b89727354d273b807",
+      "platform": "github"
+    },
+    {
+      "repo": "umutderler66/turkiye-iptv-m3u-m3u8",
+      "path": "kanallar.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org/Famelack türevi; altı yol üç birebir Git blob çifti.",
+      "readme_sha": "1955fcb552e0609f593fc89b89727354d273b807",
+      "platform": "github"
+    },
+    {
+      "repo": "umutderler66/turkiye-iptv-m3u-m3u8",
+      "path": "kanallar.m3u8",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org/Famelack türevi; altı yol üç birebir Git blob çifti.",
+      "readme_sha": "1955fcb552e0609f593fc89b89727354d273b807",
+      "platform": "github"
+    },
+    {
+      "repo": "umutderler66/turkiye-iptv-m3u-m3u8",
+      "path": "top50.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org/Famelack türevi; altı yol üç birebir Git blob çifti.",
+      "readme_sha": "1955fcb552e0609f593fc89b89727354d273b807",
+      "platform": "github"
+    },
+    {
+      "repo": "umutderler66/turkiye-iptv-m3u-m3u8",
+      "path": "top50.m3u8",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org/Famelack türevi; altı yol üç birebir Git blob çifti.",
+      "readme_sha": "1955fcb552e0609f593fc89b89727354d273b807",
+      "platform": "github"
+    },
+    {
+      "repo": "CEVATK/turkiye-iptv",
+      "path": "turkiye_15_kanal.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README yalnız genel Türkiye TV listesi; yayıncı kökeni yok.",
+      "readme_sha": "2f516bb5b8af0a08908f7f24330b7f6cdfd89c96",
+      "platform": "github"
+    },
+    {
+      "repo": "tcelik40/iptv-turkiye",
+      "path": "turkiye_iptv.m3u",
+      "status": "ERİŞİM_ANAHTARI",
+      "why": "README: mevcut iptv-org ve süreli güvenlik anahtarları içeren akışlar; kapsam dışı.",
+      "readme_sha": "6b6e1778eacd2bc93c174f1adf3aad580ec11572",
+      "platform": "github"
+    },
+    {
+      "repo": "tcelik40/iptv-turkiye",
+      "path": "turkiye_ulusal_ozet.m3u",
+      "status": "ERİŞİM_ANAHTARI",
+      "why": "README: mevcut iptv-org ve süreli güvenlik anahtarları içeren akışlar; kapsam dışı.",
+      "readme_sha": "6b6e1778eacd2bc93c174f1adf3aad580ec11572",
+      "platform": "github"
+    },
+    {
+      "repo": "ykaradaguk/turkish-tv",
+      "path": "turkish-tv.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README erişilmedi; köken kanıtı yok.",
+      "readme_sha": null,
+      "platform": "github"
+    },
+    {
+      "repo": "mahmutya-maker/turkiye-iptv",
+      "path": "turkiye.m3u",
+      "status": "MEVCUT_TÜREV",
+      "why": "README: iptv-org ve mevcut Lunedor dahil topluluk listelerinden derleme; yayıncı koşullarına bağlı.",
+      "readme_sha": "3a2d57d3fb479852326e4de7e5a3c8f799fdb6ea",
+      "platform": "github"
+    },
+    {
+      "repo": "greeksmxl-dotcom/Turk-tv",
+      "path": "turk-tv.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README kaynak ve üretilen çıktı; farklı hash, bağımsız kaynak/yayıncı kanıtı yok.",
+      "readme_sha": "cbc3ef70cdb93964d1ef293e1e0735af4d81c6bc",
+      "platform": "github"
+    },
+    {
+      "repo": "greeksmxl-dotcom/Turk-tv",
+      "path": "kaynak.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README kaynak ve üretilen çıktı; farklı hash, bağımsız kaynak/yayıncı kanıtı yok.",
+      "readme_sha": "cbc3ef70cdb93964d1ef293e1e0735af4d81c6bc",
+      "platform": "github"
+    },
+    {
+      "repo": "SeaItSelf/iptv",
+      "path": "türk.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "Türkçe dosya adı ipucu; README erişilmedi, bağımsız kaynak ve harici oynatma kanıtı yok.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:cdc1505c4c5099cc2d463ab302d18d5a85cf0f59",
+      "last_commit_age_days": 44
+    },
+    {
+      "repo": "SeaItSelf/iptv",
+      "path": "trk2.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "Türkçe dosya adı ipucu; README erişilmedi, bağımsız kaynak ve harici oynatma kanıtı yok.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:d6d6c89bc5570b5e0a66be120697073a101e2995",
+      "last_commit_age_days": 42
+    },
+    {
+      "repo": "macukadam/iptv",
+      "path": "tr.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "Türkçe dosya adı ipucu; README erişilmedi, bağımsız kaynak ve harici oynatma kanıtı yok.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:ce9c06dc8436fd1c04a84c4797dbfc51a690396b",
+      "last_commit_age_days": 49
+    },
+    {
+      "repo": "macukadam/iptv",
+      "path": "en.m3u",
+      "status": "DİL_KAPSAMI_BELİRSİZ",
+      "why": "Dosya dili/kategorisi ipucu; Türkçe yayın kapsamı ve yayıncı kanıtı doğrulanmadı, README erişilmedi.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:62cd7b1304452c1187a46227cb1d02fce75e2991",
+      "last_commit_age_days": 49
+    },
+    {
+      "repo": "macukadam/iptv",
+      "path": "kids.m3u",
+      "status": "DİL_KAPSAMI_BELİRSİZ",
+      "why": "Dosya dili/kategorisi ipucu; Türkçe yayın kapsamı ve yayıncı kanıtı doğrulanmadı, README erişilmedi.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:d0e81b7c84beee9d7501c098a949301aa81c775b",
+      "last_commit_age_days": 49
+    },
+    {
+      "repo": "macukadam/iptv",
+      "path": "nl.m3u",
+      "status": "DİL_KAPSAMI_BELİRSİZ",
+      "why": "Dosya dili/kategorisi ipucu; Türkçe yayın kapsamı ve yayıncı kanıtı doğrulanmadı, README erişilmedi.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:4276382a0433d130e1671d566281e5e45c82ac95",
+      "last_commit_age_days": 49
+    },
+    {
+      "repo": "macukadam/iptv",
+      "path": "pl.m3u",
+      "status": "DİL_KAPSAMI_BELİRSİZ",
+      "why": "Dosya dili/kategorisi ipucu; Türkçe yayın kapsamı ve yayıncı kanıtı doğrulanmadı, README erişilmedi.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:ddad0f0849fba2524a560a9f0efac991344546e8",
+      "last_commit_age_days": 49
+    },
+    {
+      "repo": "merihfiliz/m3u-tv-list",
+      "path": "tr-tv.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README TV/Kick/Twitch karma kaynak beyanı; ayrı dosyanın yayıncı kanıtı yok.",
+      "readme_sha": "d7033ba23260f48f16ed074ba34963ac8a5bbb41",
+      "platform": "github",
+      "blob_identity": "git-sha1:156c3116fa770589dd19de3b9da8625fbbbc1eca",
+      "last_commit_age_days": 0
+    },
+    {
+      "repo": "merihfiliz/m3u-tv-list",
+      "path": "kick.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "Kick kişisel yayıncı listesi; lineer TV kapsamı değil.",
+      "readme_sha": "d7033ba23260f48f16ed074ba34963ac8a5bbb41",
+      "platform": "github",
+      "blob_identity": "git-sha1:fc433fedd1f32b531427c69f4bf2fb8cea2d00d5",
+      "last_commit_age_days": 0
+    },
+    {
+      "repo": "merihfiliz/m3u-tv-list",
+      "path": "tv-kanallar.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README TV/Kick/Twitch karma kaynak beyanı; ayrı dosyanın yayıncı kanıtı yok.",
+      "readme_sha": "d7033ba23260f48f16ed074ba34963ac8a5bbb41",
+      "platform": "github",
+      "blob_identity": "git-sha1:0f53edf4bc5150b2640551e0726d0dc5a4dd2641",
+      "last_commit_age_days": 18
+    },
+    {
+      "repo": "mrmetinn-cmyk/turk-iptv",
+      "path": "turk.m3u8",
+      "status": "KANIT_EKSİK",
+      "why": "Yayıncı/harici oynatma köken kanıtı yok.",
+      "readme_sha": "ac807d9ac48600f36ae5c7851f63f105a602cb03",
+      "platform": "github",
+      "blob_identity": "git-sha1:92adb5a36fc3cf8ee7da67237b4157e8b67483cd",
+      "last_commit_age_days": 0
+    },
+    {
+      "repo": "ardo47/turk-iptv",
+      "path": "benim-listem.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README yok; köken kanıtı bulunamadı.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:4eed1ab3721cd4225b17101c6cc6a93f3e643ce8",
+      "last_commit_age_days": 0
+    },
+    {
+      "repo": "ardo47/turk-iptv",
+      "path": "kurdi.m3u",
+      "status": "DİL_KAPSAMI_BELİRSİZ",
+      "why": "Kürtçe dosya adı ipucu, Türkçe yayın kapsamı doğrulanmadı; README yok.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:f464118d2aabeffef5805d78d485d23253f40872",
+      "last_commit_age_days": 13
+    },
+    {
+      "repo": "lensphotostudio/turk-iptv",
+      "path": "filmler.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "Film dosyası, lineer Türk TV kanalı olduğuna ilişkin kanıt yok.",
+      "readme_sha": "98b1c682c39210ffd81ecc335ea13839827c40e5",
+      "platform": "github",
+      "blob_identity": "git-sha1:2ede031cd2823760a697928565200c2d38003907",
+      "last_commit_age_days": 78
+    },
+    {
+      "repo": "lensphotostudio/turk-iptv",
+      "path": "kanallar.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "Yayıncı/harici oynatma köken kanıtı yok.",
+      "readme_sha": "98b1c682c39210ffd81ecc335ea13839827c40e5",
+      "platform": "github",
+      "blob_identity": "git-sha1:5a150d44b8117aaa100e583b1686535b267495c5",
+      "last_commit_age_days": 78
+    },
+    {
+      "repo": "LaurenceBarness/turkce-iptv-listesi-2",
+      "path": "242319.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README teknik liste derlemesi, yayın hakları yayıncılarda; ayrı harici kullanım izni yok.",
+      "readme_sha": "762cbc8e17c30e739907148f9f2d3870c5a8f0c2",
+      "platform": "github",
+      "blob_identity": "git-sha1:30d7350b17300c2d410e067d0da19c73a0e20604",
+      "last_commit_age_days": 23
+    },
+    {
+      "repo": "LaurenceBarness/turkce-iptv-listesi",
+      "path": "001.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README teknik liste derlemesi, yayın hakları yayıncılarda; ayrı harici kullanım izni yok.",
+      "readme_sha": "1a80b08144c425a51ea16fcae0bd2c895aa5d7d2",
+      "platform": "github",
+      "blob_identity": "git-sha1:c65ebd9dd01dd9f128ca7907f68d55cf1bc2598b",
+      "last_commit_age_days": 23
+    },
+    {
+      "repo": "7cd87d7mjc-oss/tv-listem",
+      "path": "ana-kanallar.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README doğrulanamadı; yalnız dosya adı ve güncel commit metadata kanıtı var.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:3bab0d355002577af5ff79005472a41ea75b0c9f",
+      "last_commit_age_days": 2
+    },
+    {
+      "repo": "Berk8858/berk-iptv",
+      "path": "docs/ornek.m3u",
+      "status": "ÖRNEK_DOSYA",
+      "why": "README, Kodi istemcisine kanal/yayın/listeler sağlanmadığını açıkça belirtir; örnek dosya bağımsız yayın kataloğu değildir.",
+      "readme_sha": "13218463439373ece2d6088e9484a2841a6175e3",
+      "platform": "github",
+      "blob_identity": "git-sha1:b83fc67db2692cca05c6a55663a379a132d698c9",
+      "last_commit_age_days": 10
+    },
+    {
+      "repo": "yusfcicek/tv-kanallar",
+      "path": "docs/kanallar.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README iptv-org ve yayıncı siteleri karışık derlemesi; bağımsızlık ve harici kullanım kanıtı yok.",
+      "readme_sha": "6af50d23dddce8f8135996efb41731c0acac00ec",
+      "platform": "github",
+      "blob_identity": "git-sha1:5c688672cbba03ba820c8ccbc57ae8e047dbc759",
+      "last_commit_age_days": 2
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "bolumler/belgesel-tv.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:3fa551421c001db39029b5bb098a2f5f5a2f4b9b",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "bolumler/diger.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:cee417c7a3763943cc045a0857f455b6dcc55a38",
+      "last_commit_age_days": 41
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "bolumler/si-nema-tv.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:ba2598985bd5346906c1e04f1dca79306569d600",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "bolumler/spor-tv.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:f420fefff63926c38ad4215033ad08a9e9085e01",
+      "last_commit_age_days": 16
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "bolumler/super-li-g.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:a446be1b73dce5f84782380319adf58518411291",
+      "last_commit_age_days": 22
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "by_iptv.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:742b020bb395102c9864e05509f7efc8e5968653",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "by_iptv_full.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:c73f934d95480c4cedd7dd319ec6a91d29f1d2be",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "paket.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:c0a8b58e335b75dc22b8dc5ee9b211cbf54f1956",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "spor.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:caf59ad983ed9a28d43b5db292d4f094d32f2193",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "tv.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:1932ccc84a2abb0cd2bac30891c06a7f96e53cae",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "ulusal.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:14a8516202236d6f4ec4beb1bae46a67bbdc9f90",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "Hamsidenoyunlar/Turkiye-IPTV",
+      "path": "Turkiye_Duzenli_IPTV_Kasim_2026.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README erişilemedi (404); yalnız dosya adı ve commit metadata kanıtı.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:f1fb2258d302b957b86c5607f76d30640f3b168d",
+      "last_commit_age_days": 54
+    }
+  ],
+  "web_directory_reviews": [
+    {
+      "page": "https://broadcastatlas.com/official/tr",
+      "status": "METADATA_ONLY_MIXED_SCOPE",
+      "reported_entries": 24,
+      "reason": "Dizin kendi açıklamasında yayıncı lisansı olmadığını belirtir; radio ve Türkçe dışı kanallar içerir. Türkçe TV adları mevcut listede karşılaştırıldı; yeni uygun kanal adı doğrulanmadı."
+    },
+    {
+      "page": "https://m3u.codes/guides/turkce-m3u-listesi/",
+      "status": "EXISTING_UPSTREAM_MIXED_SCOPE",
+      "reported_entries": 48,
+      "reason": "Dizin iptv-org ve yayıncı sitelerinden derlenmiş; 25 Aralık beyanı, yayıncı Bazında harici oynatma kanıtı değildir. TRT Genç dahil karşılaştırılan adaylar zaten mevcut. Sayfa atv, NOW, Show TV, TV8 için uygun sabit bağlantı bulamadığını açıklar."
+    },
+    {
+      "page": "https://www.m3u.co.uk/streams/country/tr.html",
+      "status": "EXISTING_UPSTREAM",
+      "reason": "Kendi açıklamasında mevcut iptv-org Türkiye listesine yönlendirdiğini bildiriyor; yeni bağımsız katalog değil."
+    },
+    {
+      "page": "https://www.rtuk.gov.tr/internet-yayin-lisansi-olan-kuruluslar-listesi-rd-tv-ibyh/1758",
+      "status": "PUBLISHER_METADATA_ONLY",
+      "reported_entries": 43,
+      "reason": "Kamuya açık lisans sorgusunda 43 tekil TV logo adı. M3U kataloğu değil."
+    },
+    {
+      "page": "https://www.rtuk.gov.tr/internet-ortamindan-yayin-izni-olan-kuruluslar-rd-tv-ibyh/1759",
+      "status": "PUBLISHER_METADATA_ONLY",
+      "reported_entries": 250,
+      "reason": "TV internet yayın izni formunda 250 kuruluş kaydı. İki doğrudan adres adayı; biri HTTP503, diğeri oynatma doğrulanmadı. M3U kataloğu değil."
+    },
+    {
+      "page": "https://yayinsistemi.com/kameralar/yerel-kanallar",
+      "status": "PUBLISHER_DIRECTORY_METADATA_ONLY",
+      "reported_entries": 21,
+      "reason": "Web oynatıcı dizininde 21 yerel TV ismi. Sağlayıcı IPTV bağlantısı hizmetini tanıtıyor, açık dizinde ayrı M3U kataloğu yayımlandığı doğrulanmadı."
+    }
+  ]
+}
