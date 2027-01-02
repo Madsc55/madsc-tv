@@ -28,6 +28,15 @@ SUITES = [
     "test_five_system_cutover_readiness.py",
 ]
 
+ROOT_SUITES = (
+    "test_five_category_runtime_integrity",
+    "test_workflow_failure_gate",
+    "test_five_category_evidence_transfer",
+    "test_central_ibo_review_queue",
+    "test_k5_behavior_evidence_gate",
+    "test_candidate_logo_identity",
+)
+
 def execute():
     from scripts.k1_24_rule_evidence import audit as security_audit
     from scripts.five_category_92_workflow_audit import inspect
@@ -52,7 +61,7 @@ def execute():
         except OSError as exc:
             tests.append({"suite": name, "passed": False, "returncode": None,
                           "log_tail": str(exc)})
-    for name in ("test_five_category_runtime_integrity", "test_workflow_failure_gate"):
+    for name in ROOT_SUITES:
         try:
             runtime = subprocess.run([sys.executable, "-m", "unittest", "discover",
                                       "-s", ".", "-p", name + ".py", "-v"],
@@ -90,7 +99,8 @@ def execute():
                 "regression_suites_total": len(tests),
                 "static_security_clean": False, "acceptance_complete": False,
                 "security_runtime_verified": 0, "legacy_behavior_verified": 0}
-    if len(rules["rows"]) != 26 or workflows["total"] != 92:
+    if (rules.get("rule_count_valid") is not True or len(rules["rows"]) != 26
+            or workflows["total"] != 92):
         audit_errors.append({"audit": "inventory", "error": "Expected 26 rules and 92 legacy workflows"})
         return {"generated_utc": datetime.now(timezone.utc).isoformat(),
                 "git_sha": os.environ.get("GITHUB_SHA"),
@@ -161,6 +171,11 @@ def main():
     for issue in report.get("audit_errors", []):
         print("::error title=Envanter denetimi::{}: {}".format(issue["audit"], issue["error"]))
     if not all(row["passed"] for row in report["test_suites"]) or report.get("audit_errors"):
+        return 1
+    # A clean offline regression suite is not enough when the security inventory
+    # reports missing explicit permissions or critical ungated writes.
+    if report.get("static_security_clean") is not True:
+        print("::error title=Statik guvenlik denetimi::Kritik koruma veya izin kontrolu basarisiz")
         return 1
     if args.require_full_acceptance and not report["acceptance_complete"]:
         return 2

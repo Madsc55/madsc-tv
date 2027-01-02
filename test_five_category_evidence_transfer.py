@@ -112,6 +112,46 @@ class EvidenceTransferTests(unittest.TestCase):
             self.assertEqual(protected.read_bytes(), before)
             self.assertEqual(len(list(output.iterdir())), 1)
 
+    def test_manifest_symlink_or_existing_collision_rejected_before_copy(self):
+        for kind in ('symlink', 'dangling_symlink', 'stale_file', 'directory'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                folders, sources = make_sources(root)
+                output = root / 'out'
+                output.mkdir()
+                external = root / 'external.json'
+                manifest = output / 'kategori_kanit_aktarimi.json'
+                if kind == 'symlink':
+                    external.write_text('{"keep":true}')
+                    manifest.symlink_to(external)
+                elif kind == 'dangling_symlink':
+                    manifest.symlink_to(external)
+                elif kind == 'stale_file':
+                    manifest.write_text('{"old":true}')
+                else:
+                    manifest.mkdir()
+                with self.assertRaises(ValueError):
+                    evidence.collect_reports(folders, sources, output, '1', HEAD)
+                self.assertEqual(list(output.iterdir()), [manifest])
+                if kind == 'symlink':
+                    self.assertEqual(external.read_text(), '{"keep":true}')
+                elif kind == 'dangling_symlink':
+                    self.assertFalse(external.exists())
+                elif kind == 'stale_file':
+                    self.assertEqual(manifest.read_text(), '{"old":true}')
+
+    def test_identical_retry_does_not_rewrite_imported_reports(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folders, sources = make_sources(root)
+            output = root / 'out'
+            with contextlib.redirect_stdout(io.StringIO()):
+                evidence.collect_reports(folders, sources, output, '1', HEAD)
+                with patch.object(Path, 'write_bytes', side_effect=AssertionError('unexpected rewrite')), \
+                     patch.object(Path, 'write_text', side_effect=AssertionError('unexpected rewrite')):
+                    evidence.collect_reports(folders, sources, output, '1', HEAD)
+
     def test_imported_evidence_mutation_fails_verification(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -121,6 +161,47 @@ class EvidenceTransferTests(unittest.TestCase):
                 evidence.collect_reports(folders, sources, output, '1', HEAD)
             (output / 'izole_git_geri_yukleme_kaniti.json').write_text('{}')
             with self.assertRaises(ValueError):
+                evidence.verify(output)
+
+    def test_missing_manifest_is_explicitly_blocked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, 'acceptance remains blocked'):
+                evidence.verify(Path(tmp))
+
+    def test_verify_rejects_stale_or_forged_provenance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folders, sources = make_sources(root)
+            output = root / 'out'
+            with contextlib.redirect_stdout(io.StringIO()):
+                original = evidence.collect_reports(folders, sources, output, '1', HEAD)
+            self.assertEqual(evidence.verify(output, expected_run_id='1', expected_head=HEAD), original)
+            for kwargs in ({'expected_run_id': '2'}, {'expected_head': 'b' * 40}):
+                with self.assertRaisesRegex(ValueError, 'different run or commit'):
+                    evidence.verify(output, **kwargs)
+            path = output / 'kategori_kanit_aktarimi.json'
+            for case in ('job_failure', 'different_source', 'duplicate_artifact', 'migration_approved',
+                         'overall_run_verified', 'wrong_file_category', 'wrong_file_source'):
+                with self.subTest(case=case):
+                    modified = copy.deepcopy(original)
+                    if case == 'job_failure':
+                        modified['categories']['K1']['job_conclusion'] = 'failure'
+                    elif case == 'different_source':
+                        modified['categories']['K1']['source_commit'] = 'b' * 40
+                    elif case == 'duplicate_artifact':
+                        modified['categories']['K1']['artifact_id'] = modified['categories']['K2']['artifact_id']
+                    elif case in ('migration_approved', 'overall_run_verified'):
+                        modified[case] = True
+                    elif case == 'wrong_file_category':
+                        modified['files'][0]['category'] = 'K4'
+                    else:
+                        modified['files'][0]['source_path'] = 'bogus.json'
+                    path.write_text(json.dumps(modified))
+                    with self.assertRaises(ValueError):
+                        evidence.verify(output)
+            path.write_text(json.dumps(original))
+            (output / 'izole_git_geri_yukleme_kaniti.json').unlink()
+            with self.assertRaisesRegex(ValueError, 'changed or missing'):
                 evidence.verify(output)
 
     def test_invalid_health_count_cannot_claim_acceptance(self):
@@ -159,7 +240,8 @@ class EvidenceTransferTests(unittest.TestCase):
             output = root / 'madsc_merkezi_denetim'
             with contextlib.redirect_stdout(io.StringIO()):
                 evidence.collect_reports(folders, sources, output, '1', HEAD)
-            with patch.object(evidence, 'ROOT', root), \
+            with patch.dict('os.environ', {'GITHUB_RUN_ID': '1', 'GITHUB_SHA': HEAD}), \
+                 patch.object(evidence, 'ROOT', root), \
                  patch.object(sys, 'argv', ['collector', '--run-report', 'scripts/central_backup_evidence.py']), \
                  patch.object(evidence.subprocess, 'run') as process, \
                  contextlib.redirect_stdout(io.StringIO()):
@@ -168,7 +250,8 @@ class EvidenceTransferTests(unittest.TestCase):
             (root / 'scripts').mkdir()
             (root / 'scripts/bad_report.py').write_text(
                 'from pathlib import Path\nPath("madsc_merkezi_denetim/yedek_ve_korunan_dosyalar_kanit.json").write_text("{}")\n')
-            with patch.object(evidence, 'ROOT', root), \
+            with patch.dict('os.environ', {'GITHUB_RUN_ID': '1', 'GITHUB_SHA': HEAD}), \
+                 patch.object(evidence, 'ROOT', root), \
                  patch.object(sys, 'argv', ['collector', '--run-report', 'scripts/bad_report.py']):
                 with self.assertRaises(ValueError):
                     evidence.main()

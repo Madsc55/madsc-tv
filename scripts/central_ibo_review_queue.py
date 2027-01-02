@@ -23,16 +23,17 @@ def prepare(raw):
             continue
         digest = str(item.get("stream_sha256") or "").strip()
         channel = str(item.get("channel") or "").strip()
-        # Kimlik kaniti olmayan farkli adaylari tek kayda indirme.
-        # Yalniz dolu SHA256 ile ayni kanal tekrarlarini ayikla.
-        key = (digest, channel) if digest else None
+        channel_id = str(item.get("channel_id") or "").strip()
+        # Ayni URL, farkli kanal veya program kimligi tasiyabilir.
+        # Eksik URL/ad kaniti ile adaylari tek kayda indirme.
+        key = (digest, channel, channel_id) if digest and channel else None
         if key is not None and key in seen:
             continue
         if key is not None:
             seen.add(key)
         rows.append({
             "channel": channel, "stream_sha256": digest,
-            "channel_id": str(item.get("channel_id") or ""),
+            "channel_id": channel_id,
             "epg_pilot_status": str(item.get("epg_pilot_status") or "KANIT_YOK"),
             "logo_status": str(item.get("logo_status") or "KANIT_YOK"),
             "logo_visual_match": str(item.get("logo_visual_match") or "NOT_VERIFIED"),

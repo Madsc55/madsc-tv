@@ -70,6 +70,46 @@ class EvidenceContinuityTests(unittest.TestCase):
         self.assertLess(failure_gate, summary_position)
         self.assertNotIn("continue-on-error: true", summary)
 
+    def test_category_evidence_regressions_are_in_offline_acceptance(self):
+        from scripts.acceptance_26_92 import ROOT_SUITES
+        self.assertIn("test_five_category_evidence_transfer", ROOT_SUITES)
+        self.assertEqual(len(ROOT_SUITES), len(set(ROOT_SUITES)))
+        self.assertIn("'scripts/acceptance_26_92.py'", K1.read_text(encoding="utf-8"))
+
+    def test_acceptance_cli_rejects_static_security_failures_even_without_full_flag(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from unittest.mock import patch
+        from scripts import acceptance_26_92
+
+        # No network, workflow execution or fabricated production acceptance.
+        # Only test the CLI exit contract given a simulated audit result.
+        cases = (
+            (False, 1, 0, False, 1),
+            (False, 0, 1, False, 1),
+            (True, 0, 0, False, 0),
+            (True, 0, 0, True, 2),
+        )
+        for clean, critical, permissions, require_full, expected in cases:
+            with self.subTest(clean=clean, critical=critical,
+                              permissions=permissions, require_full=require_full):
+                with tempfile.TemporaryDirectory() as tmp:
+                    output = Path(tmp) / "acceptance.json"
+                    report = {"test_suites": [{"suite": "fixture", "passed": True}],
+                              "static_security_clean": clean,
+                              "critical_ungated_push_count": critical,
+                              "missing_explicit_permission_count": permissions,
+                              "acceptance_complete": False}
+                    argv = ["acceptance_26_92", "--output", str(output)]
+                    if require_full:
+                        argv.append("--require-full-acceptance")
+                    with patch.object(acceptance_26_92, "execute", return_value=report), \
+                            patch("sys.argv", argv), contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(acceptance_26_92.main(), expected)
+                    self.assertEqual(json.loads(output.read_text(encoding="utf-8")), report)
+
     def test_trigger_paths_cover_new_regressions(self):
         for workflow in (K1, K5):
             source = workflow.read_text(encoding="utf-8")

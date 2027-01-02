@@ -19,13 +19,41 @@ def public_artwork_url(url):
     except ValueError:
         return False
 
+def candidate_identity(item):
+    """The digest alone is not a station/program identity.
+
+    Use the original metadata strings; absent name/digest cannot establish
+    equality. Even complete metadata is not proof of on-air identity.
+    """
+    if not isinstance(item, dict):
+        return None
+    digest, channel, channel_id = (item.get(k, '') for k in ('stream_sha256', 'channel', 'channel_id'))
+    if not all(isinstance(v, str) for v in (digest, channel, channel_id)):
+        return None
+    if not digest.strip() or not channel.strip():
+        return None
+    return digest, channel, channel_id
+
+
 def prepare(candidates, previous, converter=None, limit=240):
-    saved = {r['stream_sha256']: r for r in previous}
+    # Preserve unidentified historical rows rather than overwriting them by hash.
+    saved = {}
+    unidentified = []
+    for row in previous:
+        key = candidate_identity(row)
+        if key is None:
+            if isinstance(row, dict):
+                unidentified.append(row)
+        else:
+            saved[key] = row
     used = 0
     for candidate in candidates:
-        key = candidate['stream_sha256']
-        source = candidate.get('logo_url', '').strip()
-        old = saved.get(key)
+        if not isinstance(candidate, dict):
+            continue
+        key = candidate_identity(candidate)
+        source = candidate.get('logo_url', '')
+        source = source.strip() if isinstance(source, str) else ''
+        old = saved.get(key) if key is not None else None
         # A successful unchanged preparation is not repeated.
         if (old and old.get('source_logo') == source and old.get('status') == 'PNG_READY_REVIEW_PENDING'
                 and (ROOT / old.get('png_file', '')).is_file()
@@ -33,7 +61,9 @@ def prepare(candidates, previous, converter=None, limit=240):
             continue
         row = {k: candidate.get(k, '') for k in ('channel', 'stream_sha256', 'channel_id', 'source')}
         row.update(source_logo=source if public_artwork_url(source) else '', visual_match='NOT_VERIFIED', playlist_approved=False)
-        if candidate.get('logo_source_review_required'):
+        if key is None:
+            row['status'] = 'IDENTITY_REVIEW_REQUIRED'
+        elif candidate.get('logo_source_review_required'):
             row['status'] = 'PUBLIC_LOGO_SOURCE_REVIEW_REQUIRED'
         elif not source:
             row['status'] = 'MISSING_SOURCE_LOGO_SEARCH_REQUIRED'
@@ -61,8 +91,11 @@ def prepare(candidates, previous, converter=None, limit=240):
                     row.update(png_file=str(destination.relative_to(ROOT)), png_sha256=hashlib.sha256(destination.read_bytes()).hexdigest())
                 else:
                     row['status'] = 'PNG_FILE_UNAVAILABLE'
-        saved[key] = row
-    return list(saved.values())
+        if key is None:
+            unidentified.append(row)
+        else:
+            saved[key] = row
+    return list(saved.values()) + unidentified
 
 
 def main():

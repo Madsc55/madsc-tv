@@ -1,3 +1,29 @@
+## 2 Ocak 2027 — Aday logo kimliği yanlış eşleştirmesini gider
+- 2 Ocak 20:02 TSİ: aday logo hazırlama ve mevcut metadata birleştirme kodları yalnız URL özetiyle kayıt eşliyor, aynı URL'deki farklı istasyon/ID için yanlış logo kanıtı taşıyabiliyordu. Özet+kanal adı+ID ve kaynak logo adresi eşleşmesi; eksik veya çelişkili kanıt ayrıca inceleme, hiçbir otomatik onay yok. Dört ağsız regresyon, mevcut K1 kabul paketine eklendi. EPG pilot kapsamı değişmedi, canlı workflow başlatılmadı; MAIN/playlist/arşiv aynen. GitHub CI bekleniyor.
+
+## 2 Ocak 2027 — K5 rapor dosyası ve 92 kayıt bütünlüğü
+- Önceki gerçek K1 #53300580715: 19/19 paket, 26/26 kısmi kanıt, 0/26 gerçek runtime ve 0/92 eşdeğerlik. K5 rapor aktarımında manifest dosyası ön kontrolden geçmeden yazılıyordu; symlink, eski manifest ve klasör çakışması artık tüm rapor yazımlarından önce reddedilir. Birebir tekrar dosya yazmaz; yeni dosyalar exclusive oluşturulur. Ağsız regresyonlar eklendi.
+- 92 davranış kanıtı kapısı geçersiz envanterde kısmi PASS sayabiliyor ve açık null kaydı eksik sayıyordu. Geçersiz/tekrar/boş/yol içeren veya eksik envanter hiçbir adayı kabul etmez; açık null reddedilir. K5 davranış kapısı testleri mevcut K1 çevrimdışı kabulüne eklendi. MAIN playlist, arşiv ve workflow değişmez; gerçek K5 kabulü halen açık. Yeni GitHub CI bekleniyor.
+
+## 2 Ocak 2027 — IBO aday kimliği ve tarihsel kullanıcı karar kanıtı
+- IBO inceleme kuyruğu aynı URL özeti ve aynı ad taşıyan farklı kanal kimliklerini yanlışlıkla tek aday sayıyordu. Artık ayrı kimlikler, farklı adlar/çözünürlük etiketleri ve URL'ler korunur; eksik ad/URL özeti ile birleştirme yapılmaz. Aynı tam anahtarın tekrarı ayıklanır, kullanıcı onayı bekleyen adaylar kesin onaylanmaz. Ağsız test kümesine bağlandı.
+- Kural 8 için gerçek tarihi `madsc_kesif/kullanici_ibo_kararlari_2026-10-11.json` dosyasındaki dört ayrı olumlu ad kaydı kısmi kanıt olarak sayılır. Ad düzeyindeki tarihsel kayıt güncel URL/cihaz veya üretim uygulaması kanıtı değildir; gerçek kabul hâlâ kapalı. MAIN/playlist/arşiv değişmedi. Önceki #53291997380 18/18 başarılı; yeni K1 sonucu bekleniyor.
+
+## 2 Ocak 2027 — K1 26 kural kanıt eşleştirmesi ve belge bütünlüğü
+- Önceki #53287775918 gerçek ağsız K1 CI 18/18 başarılı; gerçek runtime 0/26 ve 0/92. Mevcut kod ve fixture dosyaları okunarak daha önce eşleştirilmemiş 11 kural için kısmi kanıt adayları eklendi (25/26 kısmi, gerçek IBO kullanıcı olumlu karar kaydı kural 8 açık). Eşleştirilen dosyaların varlığı veya test adı, üretim/cihaz kanıtı değildir.
+- Aynı numaralı kural tekrarları set ile gizleniyordu; artık eksik, ek veya çift numara geçersiz. Toplu kabul, 26 satır görünse bile geçersiz kural belgesini reddeder. Ağsız regresyonlar eklendi, gerçek GitHub koşusu bekleniyor. MAIN, workflow, playlist ve 26/92 kabul koşulu korunur.
+
+## 2 Ocak 2027 — K1 statik güvenlik çıkış kodu regresyonu (#85)
+- Önceki #53275591608 gerçek salt-okunur K1 koşusu 18/18 paket başarılı, protected snapshot temiz; 26 gerçek kural ve 92 davranış kanıtı hâlâ 0/26 ve 0/92.
+- Açık: `acceptance_26_92.py` normal CLI çalıştırmasında tüm unit testler başarılı olsa bile kritik korumasız yazma veya eksik explicit izin tespitinde `static_security_clean=false` üretiyor ancak 0 çıkış kodu veriyordu. Artık normal CLI da statik güvenlik negatif/eksikse 1 döndürür. Gerçek runtime eksikliği tam kabul modunda 2 olarak kalır. Dört ağsız fixture senaryosu, GitHub sonucu bekleniyor. Hiçbir playlist, workflow veya gerçek medya testi değişmedi.
+
+## 2 Ocak 2027 — K5 kanıt regresyonunu mevcut K1 ağsız CI'a bağlama (#85)
+- Kategori kanıt aktarımı testleri daha önce yalnız K5 tam zincirinde çalışıyordu; güvenlik nedeniyle zincir durduğunda gerçek GitHub regresyon kanıtı alınamıyordu. Mevcut salt-okunur `scripts/acceptance_26_92.py` kök test kümesine `test_five_category_evidence_transfer` eklendi, CI kapsamı regresyon testi eklendi. Yeni workflow yok, canlı keşif/test yok; 26/92 kabul kapıları aynen. #85 izole dalında mevcut K1 CI sonucu bekleniyor.
+
+## 2 Ocak 2027 — K5 kanıt aktarımı eksik/eski rapor regresyonu (izole taslak)
+- Birleşik dalın son gerçek #53207411958 koşusunda K1 26 gerçek uygulama kanıtı eksikliğiyle durdu; sonraki kategoriler atlandı. K5 ayrıca `kategori_kanit_aktarimi.json` için FileNotFoundError verdi. Önceki K1 #53207411997 ve bütünleşik hızlı #53207411998 başarılı; asıl 26/92 kabulü açık.
+- Eksik rapor artık açıkça kabul blokajı olarak hata verir; kapı gevşetilmedi. Mevcut koşu/commit, kaynak iş ve artifact kimlikleri, kategori/dosya ilişkilendirmesi, yanlış onay ve bağlantı güvenliği yeniden denetlenir. Eski veya yanlış kanıt kabul edilmez. 11/11 ağsız gerçek kaynak-fixture testi başarılı; iki yeni regresyon eski kodda başarısız. Üretim/medya/playlist değişikliği yok; K1/K5 canlı kabul başarılı denmez. İzole dal, birleşik geliştirme dalına yönelik taslak; MAIN'e aktarılmadı.
+
 ## 2 Ocak 2027 — K1 korunan adların Türkçe Unicode güvenliği
 - #53206617927 hızlı ve #53206617922 K1 CI başarılı (17/17); #53206617996 birleşik kabul 26 canlı kural kanıtı eksikliği nedeniyle kapalı. Regresyon testleri geçti.
 - Gerçek açık yeniden üretildi: FAVORİLER/HEPSİ/ARŞİV, English FAVORITES ve Türkçe güvenlik dosyası yazım çeşitleri iki koruma kontrolünde eşleşmiyordu. Unicode ve Türkçe harf normalizasyonu uygulandı; mevcut izinli rapor yolu korunuyor.
