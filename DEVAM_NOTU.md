@@ -1,3 +1,7 @@
+## 2 Ocak 2027 — Kullanıcı onaylı 61SAAT TV test adayı ve geniş kanal keşfi
+- Kullanıcı 02:59 TSİ'de bulunan adayları YEDEKLER'de kendi cihazında denemeyi, Akit TV/Sözcü TV ile ulusal eksiklerini tekrar araştırmayı istedi. Yayıncının doğrudan IPTV olarak açıkça paylaştığı 61SAAT TV adresi test adayı olarak eklendi (son HTTP403, canlı oynatma doğrulanmadı); özgün 61saat uygulama emblemi HTTP200, çözünürlük belirsiz. Diğer 7 aday için doğrudan uygun adres bulunamadı; web sayfası M3U olarak eklenmedi.
+- HEPSİ 368, YEDEKLER 146, 514 farklı URL (1 yeni), 526 fiziksel kayıt; mevcut kayıtlar ve alfabetik sıra korundu. Rapor `raporlar/TURK_TV_GENIS_ARAMA_2027-01-02.md`. Geri dönüş commit `b999f26cf4295714e2b3fb3066852d5807f93a85`; yeni GitHub kontrolü bekleniyor.
+
 ## 2 Ocak 2027 — TRT 1 QHD yedek alternatifinin kullanıcı onaylı taşıması
 - Kullanıcı 02:35 TSİ'de YEDEKLER'deki TRT 1 1440P QHD yayınının HEPSİ'ne taşınmasını istedi. Mevcut HEPSİ TRT 1 kayıtlarından farklı URL olduğu doğrulandı. Bir kayıt gerçekten taşındı; YEDEKLER'de tekrarı kalmadı. HEPSİ 367→368, YEDEKLER 146→145; 525 fiziksel kayıt ve 513 farklı URL aynı. Mevcut bütün metadata, logo, ID ve diğer 12 kategori korunur; iki havuzda ortak URL yok. HEPSİ Türkçe alfabetik. Cihaz oynatma teyidi yok. Önceki geri dönüş commit `b2c1eee1e1bec12ece2a5f5c9c46ed86e2f2c89e`; önceki iki GitHub kontrolü #53216885350 ve #53216885359 başarılı. Yeni kontroller bekleniyor.
 
