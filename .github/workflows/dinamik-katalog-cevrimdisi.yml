@@ -1,0 +1,26 @@
+name: Türkçe katalog keşfi - çevrimdışı test
+on:
+  pull_request:
+    paths:
+      - 'scripts/dynamic_catalogue_sources.py'
+      - 'test_dynamic_catalogue_sources.py'
+      - 'madsc_akilli_kesif.py'
+      - '.github/workflows/dinamik-katalog-cevrimdisi.yml'
+permissions:
+  contents: read
+jobs:
+  cevrimdisi:
+    name: Katalog envanteri ve metadata regresyonları
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Test dosyalarını al
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Python ortamını hazırla
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ağsız katalog testlerini çalıştır
+        run: python3 -m unittest -v test_dynamic_catalogue_sources.py

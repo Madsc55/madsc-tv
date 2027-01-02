@@ -1,7 +1,9 @@
 import datetime as dt
+import tempfile
+from pathlib import Path
 import unittest
 import urllib.error
-from scripts.dynamic_catalogue_sources import collect, read_json, safe_catalog_path
+from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path
 
 
 class DynamicCatalogueTests(unittest.TestCase):
@@ -58,6 +60,38 @@ class DynamicCatalogueTests(unittest.TestCase):
             return []
         self.assertEqual(collect(fake, dt.date(2027, 1, 2))["catalogue_repositories"], 0)
 
+
+    def test_all_configured_sources_visible_without_import(self):
+        result = configured_inventory(Path(__file__).resolve().parent / "madsc_akilli_kesif.py")
+        self.assertGreater(result["registered"], result["legacy_selected"])
+        self.assertEqual(result["registered"], len(result["sources"]))
+        self.assertEqual(result["registered"], result["legacy_selected"] + result["registered_not_selected"])
+        self.assertEqual(result["network_reads"], 0)
+        self.assertEqual(result["selection_missing_from_registry"], [])
+        self.assertTrue(all("url" not in row for row in result["sources"]))
+
+    def test_registry_parser_never_executes_code(self):
+        fixture = ("raise RuntimeError('must not execute')\n"
+                   "SOURCES={'TR':'https://example.org/tr.m3u','FR':'https://example.org/fr.m3u'}\n"
+                   "def turkish_feed(src): return src in {'TR'}\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "scanner.py"
+            path.write_text(fixture, encoding="utf-8")
+            out = configured_inventory(path)
+            self.assertEqual((out["registered"],out["legacy_selected"],out["registered_not_selected"]), (2,1,1))
+            path.write_text(fixture.replace("return src in {'TR'}", "return True"), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                configured_inventory(path)
+
+    def test_malformed_metadata_and_timeout_are_reported(self):
+        def fake(url):
+            if "github.com" in url:
+                return []
+            raise TimeoutError("timed out")
+        r = collect(fake, dt.date(2027, 1, 2))
+        self.assertEqual(r["catalogue_repositories"], 0)
+        self.assertEqual(len(r["errors"]), 14)
+        self.assertEqual({row["error"] for row in r["errors"]}, {"ValueError", "TimeoutError"})
 
 if __name__ == "__main__":
     unittest.main()

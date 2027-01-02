@@ -5,6 +5,7 @@ This does not retrieve playlists, stream manifests, media, tokens, or channel
 addresses. A catalogue candidate is not publisher permission or playback proof.
 """
 import argparse
+import ast
 import datetime as dt
 import json
 import re
@@ -86,7 +87,7 @@ def collect(fetch=read_json, today=None):
                 )
             try:
                 data = fetch(url)
-                items = data.get("items", []) if platform == "github" else data
+                items = data.get("items", []) if platform == "github" and isinstance(data, dict) else data if platform == "gitlab" else None
                 if not isinstance(items, list):
                     raise ValueError("Malformed repository response")
                 for item in items[:MAX_REPOS_PER_QUERY]:
@@ -111,7 +112,7 @@ def collect(fetch=read_json, today=None):
                                       "status": "SOURCE_CANDIDATE_NOT_VERIFIED"}
                     if query not in repos[key]["query_matches"]:
                         repos[key]["query_matches"].append(query)
-            except (urllib.error.HTTPError, urllib.error.URLError, ValueError, TypeError) as exc:
+            except (OSError, ValueError, TypeError) as exc:
                 errors.append({"platform": platform, "query": query, "error": type(exc).__name__,
                                "http_status": getattr(exc, "code", None)})
                 if getattr(exc, "code", None) in (401, 403, 429):
@@ -132,7 +133,7 @@ def collect(fetch=read_json, today=None):
                          and safe_catalog_path(e["path"])}
                 row["catalogue_paths"] = sorted(paths)[:MAX_CATALOG_FILES_PER_REPO]
                 row["tree_truncated"] = bool(data.get("truncated"))
-            except (urllib.error.HTTPError, urllib.error.URLError, ValueError, TypeError) as exc:
+            except (OSError, ValueError, TypeError) as exc:
                 row["tree_status"] = type(exc).__name__
                 if getattr(exc, "code", None) in (401, 403, 429):
                     break
@@ -145,6 +146,46 @@ def collect(fetch=read_json, today=None):
             "playlist_modified": False}
 
 
+def configured_inventory(source_path):
+    """Inspect the existing catalogue registry and selection literals without
+    importing or executing the legacy scanner. No network access."""
+    tree = ast.parse(Path(source_path).read_text(encoding="utf-8"))
+    registries = [n.value for n in tree.body if isinstance(n, ast.Assign)
+                  and any(isinstance(t, ast.Name) and t.id == "SOURCES" for t in n.targets)]
+    selectors = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
+                 and n.name == "turkish_feed"]
+    if len(registries) != 1 or len(selectors) != 1:
+        raise ValueError("Unrecognized source registry or selection")
+    sources = ast.literal_eval(registries[0])
+    body = selectors[0].body
+    if len(body) != 1 or not isinstance(body[0], ast.Return):
+        raise ValueError("Unrecognized source selection")
+    compare = body[0].value
+    if (not isinstance(compare, ast.Compare) or len(compare.ops) != 1
+            or not isinstance(compare.ops[0], ast.In) or len(compare.comparators) != 1
+            or not isinstance(compare.left, ast.Name)
+            or len(selectors[0].args.args) != 1
+            or compare.left.id != selectors[0].args.args[0].arg):
+        raise ValueError("Unrecognized source selection")
+    selected = ast.literal_eval(compare.comparators[0])
+    if (not isinstance(sources, dict) or not all(isinstance(k, str) and isinstance(v, str)
+            for k, v in sources.items()) or not isinstance(selected, set)
+            or not all(isinstance(x, str) for x in selected)):
+        raise ValueError("Invalid registry metadata")
+    rows = []
+    for name, url in sorted(sources.items()):
+        parts = urllib.parse.urlsplit(url)
+        # Report source names and hosts only; never retrieve or copy stream URLs.
+        rows.append({"source": name, "host": parts.hostname,
+                     "legacy_selected": name in selected,
+                     "coverage": "LEGACY_SELECTED" if name in selected else "REGISTERED_NOT_SELECTED"})
+    return {"registered": len(sources), "distinct_catalogue_addresses": len(set(sources.values())),
+            "legacy_selected": sum(row["legacy_selected"] for row in rows),
+            "registered_not_selected": sum(not row["legacy_selected"] for row in rows),
+            "selection_missing_from_registry": sorted(selected - sources.keys()),
+            "network_reads": 0, "sources": rows}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="madsc_kesif/dynamic_catalogue_sources.json")
@@ -153,9 +194,10 @@ def main():
     if output.name != "dynamic_catalogue_sources.json" or output.parent.name != "madsc_kesif":
         parser.error("Output must be madsc_kesif/dynamic_catalogue_sources.json")
     report = collect()
+    report["configured_inventory"] = configured_inventory(Path(__file__).resolve().parents[1] / "madsc_akilli_kesif.py")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: v for k, v in report.items() if k not in ("candidates", "errors")}, ensure_ascii=False))
+    print(json.dumps({k: v for k, v in report.items() if k not in ("candidates", "errors", "configured_inventory")}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
