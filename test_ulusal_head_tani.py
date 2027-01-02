@@ -1,6 +1,7 @@
 import unittest
+import hashlib
 from unittest.mock import Mock
-from scripts.ulusal_head_tani import inspect,classify
+from scripts.ulusal_head_tani import inspect,classify,historical_rows
 
 class HeadTests(unittest.TestCase):
     def test_status_not_playback(self):
@@ -24,3 +25,17 @@ class HeadTests(unittest.TestCase):
         for url in ("https://example.com/a?token=fixture","http://example.com/a"):
             self.assertEqual(inspect({"name":"TEST","host":"example.com","line":1},["#EXTINF:-1,TEST",url],connection=factory)["classification"],"SKIPPED")
         factory.assert_not_called()
+
+    def test_historical_scope_exact_and_hash_bound(self):
+        data = b"Kanal,URL\nTRT TEST,https://fixture.trt.com.tr/test.m3u8\n"
+        blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\x00" + data).hexdigest()
+        scope = {"historical_blob":blob,
+                 "historical_metadata":[{"name":"TRT TEST","host":"fixture.trt.com.tr"}]}
+        rows = historical_rows(scope, data)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][0]["name"], "TRT TEST")
+        with self.assertRaises(ValueError):
+            historical_rows(scope, data + b"\n")
+        scope["historical_metadata"][0]["name"] = "OTHER"
+        with self.assertRaises(ValueError):
+            historical_rows(scope, data)

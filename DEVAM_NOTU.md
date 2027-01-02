@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — DNS arızalı TRT adresleri alternatif denetimi
+- Kullanıcı 15:25 TSİ DNS hatalarının onarımını istedi. Önceki #53279185652 tanısının dört etkin TRT eski DNS adı ve arşiv AKİT adına karşılık mevcut altı resmî TRT adresi ve üç geçmiş kullanıcı raporundaki resmî TRT adresi; yalnız DNS/TLS ve HEAD başlık, geçmiş rapor SHA-bağlı. GEO etiketi/parametreli adresler ve erişim kısıtları aşılmaz. Liste aynen. GitHub sonucu bekleniyor.
+
 ## 2 Ocak 2027 — Ulusal tanı ilk gerçek GitHub sonucu ve HEAD aşaması
 - #53278994866 başarı: 3/3 kontrol DNS/TLS geçerli; 21 hedefte 13 sertifika geçerli, 2 sertifika yanlış (SÖZCÜ ve TGRT), 5 DNS adı bulunamadı (AKİT dahil), 1 bağlantı kurulamadı. Aktif 33 kaydın 10'unda bağlantı arızası, 23 sertifika geçerli; oynatma doğrulanmadı. İkinci aşama yalnız 18 mevcut HTTPS adresine HEAD; 5 query/geo kaydı hariç, body/redirect yok. MAIN değişiklik yok. Yeni koşu bekleniyor.
 
