@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch, MagicMock
 import urllib.error
-from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary, turkish_fold, turkish_character_hint, metadata_date, add_file_freshness, MAX_FILE_HISTORY_REQUESTS, declared_upstream_hints, catalogue_blob_identity, catalogue_content_summary
+from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary, turkish_fold, turkish_character_hint, metadata_date, add_file_freshness, MAX_FILE_HISTORY_REQUESTS, declared_upstream_hints, catalogue_blob_identity, catalogue_content_summary, reviewed_project_hints
 
 
 class DynamicCatalogueTests(unittest.TestCase):
@@ -198,6 +198,47 @@ class DynamicCatalogueTests(unittest.TestCase):
         self.assertEqual(growth["repository_relation_counts"]["REGISTERED_PROJECT_HINT"],1)
         self.assertEqual(growth["catalogue_path_relation_counts"]["UNREGISTERED_REPOSITORY_NOT_VERIFIED"],12)
         self.assertEqual(growth["verified_new_sources"],0)
+
+    def test_reviewed_projects_deprioritized_but_remain_in_report(self):
+        reviewed={"github:known/turk-" + str(i) for i in range(12)}
+        calls=[]
+        def fake(url):
+            if "/git/trees/" in url:
+                calls.append(url)
+                return {"tree":[{"type":"blob","path":"TR.m3u","sha":"b"*40}]}
+            if "github.com" in url:
+                return {"items":[{"full_name":"known/turk-"+str(i),"private":False,
+                                  "pushed_at":"2027-01-02","default_branch":"main"} for i in range(12)]
+                        + [{"full_name":"other/new","private":False,"pushed_at":"2027-01-01","default_branch":"main"}]}
+            return []
+        r=collect(fake,dt.date(2027,1,2),reviewed_projects=reviewed)
+        self.assertIn("/other/new/",calls[0])
+        self.assertEqual(len(calls),12)
+        self.assertEqual(r["catalogue_repositories"],13)
+        self.assertEqual(r["reviewed_project_priority"]["reviewed_repository_candidates"],12)
+        self.assertEqual(r["reviewed_project_priority"]["unreviewed_trees_read"],1)
+        self.assertFalse(r["reviewed_project_priority"]["source_or_playback_verified"])
+        self.assertEqual(sum(row.get("tree_status")=="NOT_CHECKED_REPO_LIMIT" for row in r["candidates"]),1)
+
+    def test_reviewed_ledger_requires_explicit_platform_and_counts(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"ledger.json"
+            ledger={"scope":"catalogue_path_and_public_repository_readme_metadata_only",
+                    "reviewed_file_paths":2,"reviewed_repository_count":1,
+                    "rows":[{"platform":"github","repo":"Owner/Turk","path":"tr.m3u"},
+                            {"platform":"github","repo":"Owner/Turk","path":"tr.m3u8"}]}
+            p.write_text(json.dumps(ledger),encoding="utf-8")
+            self.assertEqual(reviewed_project_hints(p),{"github:owner/turk"})
+            ledger["rows"][0]["platform"]="unknown"
+            p.write_text(json.dumps(ledger),encoding="utf-8")
+            with self.assertRaises(ValueError):
+                reviewed_project_hints(p)
+            ledger["rows"][0]["platform"]="github"
+            ledger["reviewed_repository_count"]=2
+            p.write_text(json.dumps(ledger),encoding="utf-8")
+            with self.assertRaises(ValueError):
+                reviewed_project_hints(p)
 
     def test_explicit_query_batch_checks_other_terms_without_raising_budget(self):
         day=dt.date(2027,1,2)

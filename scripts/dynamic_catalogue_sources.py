@@ -220,9 +220,35 @@ def catalogue_content_summary(rows):
             "source_or_playback_verified": False}
 
 
-def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projects=None, query_batch=0):
+def reviewed_project_hints(path):
+    """Read the explicit prior provenance-review ledger, not candidate contents."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("scope") != "catalogue_path_and_public_repository_readme_metadata_only":
+        raise ValueError("Invalid reviewed catalogue ledger scope")
+    rows = data.get("rows")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Invalid reviewed catalogue ledger rows")
+    reviewed = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Malformed reviewed catalogue row")
+        platform, repo = row.get("platform"), row.get("repo")
+        if (platform not in ("github", "gitlab") or not isinstance(repo, str)
+                or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+", repo)
+                or any(part in (".", "..") for part in repo.split("/"))
+                or (platform == "github" and len(repo.split("/")) != 2)):
+            raise ValueError("Invalid reviewed repository identity")
+        reviewed.add(platform + ":" + repo.casefold())
+    if data.get("reviewed_file_paths") != len(rows) or data.get("reviewed_repository_count") != len(reviewed):
+        raise ValueError("Reviewed catalogue ledger count mismatch")
+    return reviewed
+
+
+def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projects=None, query_batch=0,
+            reviewed_projects=None):
     today = today or dt.datetime.now(dt.timezone.utc).date()
     registered_projects = set(registered_projects or ())
+    reviewed_projects = set(reviewed_projects or ())
     since = (today - dt.timedelta(days=90)).isoformat()
     repos = {}
     errors = []
@@ -284,6 +310,7 @@ def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projec
                                       "query_matches": [], "catalogue_paths": [], "turkish_filename_hints": [], "turkish_character_hints": [],
                                       "fork_or_mirror_hint": (item.get("fork") is True or bool(item.get("forked_from_project")) or bool(item.get("mirror_url"))),
                                       "declared_upstream_hints": declared_upstream_hints(item.get("description"), registered_projects),
+                                      "previously_reviewed_project_hint": platform + ":" + name.casefold() in reviewed_projects,
                                       "status": "SOURCE_CANDIDATE_NOT_VERIFIED"}
                     if query not in repos[key]["query_matches"]:
                         repos[key]["query_matches"].append(query)
@@ -296,9 +323,11 @@ def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projec
     tree_attempts = {"github": 0, "gitlab": 0}
     for platform, maximum in (("github", MAX_GITHUB_TREES), ("gitlab", MAX_GITLAB_TREES)):
         platform_rows = [r for r in rows if r["platform"] == platform]
-        # Prioritize repositories not already known or explicitly derived; keep hints visible.
+        # A reviewed project is deprioritized, never deleted from the results.
+        # New projects receive scarce tree requests before rechecking known candidates.
         platform_rows.sort(key=lambda r: (r["platform"] + ":" + r["repository"].casefold() in registered_projects
                                          or bool(r["declared_upstream_hints"]) or r["fork_or_mirror_hint"],
+                                         r["previously_reviewed_project_hint"],
                                          not turkish_filename_hint(r["repository"])))
         for row in platform_rows:
             if platform in stopped:
@@ -356,6 +385,15 @@ def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projec
     return {"checked_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
             "scope": "public_repository_metadata_only", "lookback_days": 90, "query_batch": query_batch,
             "catalogue_repositories": len(rows),
+            "reviewed_project_priority": {
+                "ledger_repository_count": len(reviewed_projects),
+                "reviewed_repository_candidates": sum(r["previously_reviewed_project_hint"] for r in rows),
+                "unreviewed_repository_candidates": sum(not r["previously_reviewed_project_hint"] for r in rows),
+                "reviewed_trees_read": sum(r["previously_reviewed_project_hint"] and r.get("tree_status") in
+                                           ("METADATA_READ", "PARTIAL_METADATA") for r in rows),
+                "unreviewed_trees_read": sum(not r["previously_reviewed_project_hint"] and r.get("tree_status") in
+                                             ("METADATA_READ", "PARTIAL_METADATA") for r in rows),
+                "source_or_playback_verified": False},
             "catalogue_paths_found": sum(len(x["catalogue_paths"]) for x in rows),
             "catalogue_content_identity": catalogue_content_summary(rows),
             "turkish_filename_hint_count": sum(len(x["turkish_filename_hints"]) for x in rows),
@@ -568,7 +606,10 @@ def main():
     fetch = partial(read_json, github_token=token or None)
     inventory = configured_inventory(Path(__file__).resolve().parents[1] / "madsc_akilli_kesif.py")
     known_projects = {row["project_hint"] for row in inventory["sources"] if row["project_hint"]}
-    report = collect(fetch=fetch, registered_projects=known_projects, query_batch=args.query_batch)
+    reviewed = reviewed_project_hints(Path(__file__).resolve().parents[1]
+                                      / "raporlar/KATALOG_ADAY_KOKEN_INCELEMESI_20270102.json")
+    report = collect(fetch=fetch, registered_projects=known_projects, query_batch=args.query_batch,
+                     reviewed_projects=reviewed)
     report["github_authentication"] = "ACTIONS_READ_ONLY" if token else "PUBLIC_UNAUTHENTICATED"
     report["configured_inventory"] = inventory
     report["source_growth"] = source_growth_summary(report, report["configured_inventory"])

@@ -5,6 +5,7 @@ on:
       - 'scripts/dynamic_catalogue_sources.py'
       - 'test_dynamic_catalogue_sources.py'
       - 'madsc_akilli_kesif.py'
+      - 'raporlar/KATALOG_ADAY_KOKEN_INCELEMESI_20270102.json'
       - '.github/workflows/dinamik-katalog-cevrimdisi.yml'
       - '.github/workflows/madsc-birlesik-kesif.yml'
 permissions:
@@ -45,7 +46,7 @@ jobs:
         timeout-minutes: 6
         env:
           MADSC_METADATA_GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/dynamic_catalogue_sources.py --query-batch 2
+        run: python3 scripts/dynamic_catalogue_sources.py --query-batch 3
       - name: Korunan dosyaları ve gerçek metadata yanıtını doğrula
         shell: bash
         run: |
@@ -56,7 +57,12 @@ jobs:
           from pathlib import Path
           report = json.loads(Path("madsc_kesif/dynamic_catalogue_sources.json").read_text(encoding="utf-8"))
           assert report["scope"] == "public_repository_metadata_only"
-          assert report["query_batch"] == 2
+          assert report["query_batch"] == 3
+          reviewed = report["reviewed_project_priority"]
+          assert reviewed["ledger_repository_count"] == 19
+          assert reviewed["reviewed_repository_candidates"] + reviewed["unreviewed_repository_candidates"] == report["catalogue_repositories"]
+          assert reviewed["source_or_playback_verified"] is False
+          print(json.dumps({"reviewed_project_priority":reviewed}, ensure_ascii=False))
           assert report["playlist_modified"] is False and report["playback_verified"] is False
           assert report["channel_count"] is None
           assert 0 <= report["turkish_character_filename_hint_count"] <= report["turkish_filename_hint_count"] <= report["catalogue_paths_found"]

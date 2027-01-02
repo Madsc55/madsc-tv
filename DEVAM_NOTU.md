@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — İncelenen depoları yeniden tarama önceliği
+- 2 Ocak 20:03 TSİ: kullanıcı 306 hedefli çalışmayı sürdürdü. 49 dosya / 19 depo köken incelemesi ledger'ı açık platform+depo kimliği ve sayım doğrulaması ile salt metadata sıralamasına bağlandı. Daha önce incelenenler silinmez, ancak sınırlı 12 ağaç isteğinde yeni depolar öne alınır. Sorgu grubu3, 4/9 arama, 12 ağaç ve 30 tarih sınırı aynı; iki yeni ağsız regresyon. Kaynak/playlist/medya alınmaz veya değiştirilmez; CI bekleniyor.
+
 ## 2 Ocak 2027 — 49 katalog adayının köken incelemesi
 - 2 Ocak 19:46 TSİ: dört gerçek metadata koşusunda bulunan 19 depo / 49 farklı katalog yolu topluca köken/kapsam incelemesi tamamlandı. 33 mevcut upstream türevi (bunlara 3 birebir blob kopyası dahil), 3 erişim anahtarı mekanizmalı, 3 karışık kapsam, 1 radyo, 1 eski, 8 kanıtı eksik. Ayrıca Broadcast Atlas, M3U.codes ve M3U.co.uk web kaynak sayfaları incelendi; yeni bağımsız uygun katalog kanıtı yok. Ayrıntı makine okunur `raporlar/KATALOG_ADAY_KOKEN_INCELEMESI_20270102.json`; yalnız metadata, aday dosyaları/medya alınmadı. 156 kayıt ve playlist değişmedi, 306 hedef 150 açık.
 
