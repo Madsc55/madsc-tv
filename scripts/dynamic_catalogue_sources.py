@@ -9,6 +9,7 @@ import ast
 import datetime as dt
 import json
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -17,9 +18,13 @@ from pathlib import Path
 QUERIES = (
     "iptv turkey", "iptv turkiye", "iptv türkçe", "m3u türk",
     "turkish tv playlist", "türk tv almanya", "türkçe tv kktc",
+    "turkish tv diaspora", "türk tv avrupa",
 )
 MAX_REPOS_PER_QUERY = 20
 MAX_GITHUB_TREES = 24
+MAX_GITLAB_TREES = 12
+GITLAB_TREE_PAGE_SIZE = 100
+MAX_SCAN_SECONDS = 300
 MAX_CATALOG_FILES_PER_REPO = 20
 UA = "MADSC-TV public catalogue metadata discovery"
 DENIED = re.compile(r"(^|[/ _.-])(radio|radyo|vod|movies?|adult|xxx|premium|xtream|cccam|iptv-?panel|mac-?portal)([/ _.-]|$)", re.I)
@@ -37,7 +42,9 @@ def read_json(url):
         parts.netloc == "api.github.com"
         and (parts.path == "/search/repositories"
              or re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/git/trees/[A-Za-z0-9_.%/-]+", parts.path))
-        or parts.netloc == "gitlab.com" and parts.path == "/api/v4/projects"
+        or parts.netloc == "gitlab.com"
+        and (parts.path == "/api/v4/projects"
+             or re.fullmatch(r"/api/v4/projects/[A-Za-z0-9_.-]+(?:%2F[A-Za-z0-9_.-]+)+/repository/tree", parts.path))
     )
     if parts.scheme != "https" or not allowed:
         raise ValueError("Metadata endpoint not permitted")
@@ -60,20 +67,25 @@ def safe_catalog_path(path):
     if path.startswith("/") or ".." in path.split("/") or DENIED.search(path):
         return False
     # Individual generated stream manifests are not catalogues.
-    if lower.startswith(("streams/", "segments/")):
+    if lower.startswith("segments/"):
+        return False
+    if lower.startswith("streams/") and not re.fullmatch(r"streams/[a-z]{2,3}\.m3u", lower):
         return False
     return len(path) <= 200
 
 
-def collect(fetch=read_json, today=None):
+def collect(fetch=read_json, today=None, clock=time.monotonic):
     today = today or dt.datetime.now(dt.timezone.utc).date()
     since = (today - dt.timedelta(days=90)).isoformat()
     repos = {}
     errors = []
     stopped = set()
+    deadline = clock() + MAX_SCAN_SECONDS
+    search_attempts = {"github": 0, "gitlab": 0}
+    search_successes = {"github": 0, "gitlab": 0}
     for query in QUERIES:
         for platform in ("github", "gitlab"):
-            if platform in stopped:
+            if platform in stopped or clock() >= deadline:
                 continue
             if platform == "github":
                 url = "https://api.github.com/search/repositories?" + urllib.parse.urlencode(
@@ -86,10 +98,12 @@ def collect(fetch=read_json, today=None):
                      "sort": "desc", "per_page": MAX_REPOS_PER_QUERY}
                 )
             try:
+                search_attempts[platform] += 1
                 data = fetch(url)
                 items = data.get("items", []) if platform == "github" and isinstance(data, dict) else data if platform == "gitlab" else None
                 if not isinstance(items, list):
                     raise ValueError("Malformed repository response")
+                search_successes[platform] += 1
                 for item in items[:MAX_REPOS_PER_QUERY]:
                     if not isinstance(item, dict):
                         continue
@@ -97,6 +111,8 @@ def collect(fetch=read_json, today=None):
                         continue
                     name = item.get("full_name") if platform == "github" else item.get("path_with_namespace")
                     if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+", name):
+                        continue
+                    if platform == "github" and len(name.split("/")) != 2:
                         continue
                     if any(part in (".", "..") for part in name.split("/")) or DENIED.search(name):
                         continue
@@ -118,29 +134,57 @@ def collect(fetch=read_json, today=None):
                 if getattr(exc, "code", None) in (401, 403, 429):
                     stopped.add(platform)
     rows = sorted(repos.values(), key=lambda x: (x["updated"], x["repository"]), reverse=True)
-    if "github" not in stopped:
-        for row in [r for r in rows if r["platform"] == "github"][:MAX_GITHUB_TREES]:
+    tree_attempts = {"github": 0, "gitlab": 0}
+    for platform, maximum in (("github", MAX_GITHUB_TREES), ("gitlab", MAX_GITLAB_TREES)):
+        for row in (r for r in rows if r["platform"] == platform):
+            if platform in stopped:
+                row["tree_status"] = "NOT_CHECKED_PLATFORM_STOPPED"
+                continue
+            if clock() >= deadline:
+                row["tree_status"] = "NOT_CHECKED_TIME_BUDGET"
+                continue
+            if tree_attempts[platform] >= maximum:
+                row["tree_status"] = "NOT_CHECKED_REPO_LIMIT"
+                continue
             branch = row["branch"]
             if not isinstance(branch, str) or not branch or len(branch) > 128:
+                row["tree_status"] = "NOT_CHECKED_INVALID_BRANCH"
                 continue
-            url = "https://api.github.com/repos/" + row["repository"] + "/git/trees/" + urllib.parse.quote(branch, safe="") + "?recursive=1"
+            if platform == "github":
+                url = "https://api.github.com/repos/" + row["repository"] + "/git/trees/" + urllib.parse.quote(branch, safe="") + "?recursive=1"
+            else:
+                url = ("https://gitlab.com/api/v4/projects/" + urllib.parse.quote(row["repository"], safe="")
+                       + "/repository/tree?" + urllib.parse.urlencode({"recursive": "true", "ref": branch,
+                                                                       "per_page": GITLAB_TREE_PAGE_SIZE}))
             try:
+                tree_attempts[platform] += 1
                 data = fetch(url)
-                if not isinstance(data, dict) or not isinstance(data.get("tree"), list):
+                entries = data.get("tree") if platform == "github" and isinstance(data, dict) else data if platform == "gitlab" else None
+                if not isinstance(entries, list):
                     raise ValueError("Malformed tree")
-                paths = {e["path"] for e in data["tree"] if isinstance(e, dict)
+                paths = {e["path"] for e in entries if isinstance(e, dict)
                          and e.get("type") == "blob" and isinstance(e.get("path"), str)
                          and safe_catalog_path(e["path"])}
                 row["catalogue_paths"] = sorted(paths)[:MAX_CATALOG_FILES_PER_REPO]
-                row["tree_truncated"] = bool(data.get("truncated"))
+                # A maximum-sized GitLab page may have more entries. Never call that exhaustive.
+                row["tree_truncated"] = (bool(data.get("truncated")) if platform == "github"
+                                         else len(entries) >= GITLAB_TREE_PAGE_SIZE)
+                row["path_limit_reached"] = len(paths) > MAX_CATALOG_FILES_PER_REPO
+                row["tree_status"] = "PARTIAL_METADATA" if row["tree_truncated"] or row["path_limit_reached"] else "METADATA_READ"
             except (OSError, ValueError, TypeError) as exc:
-                row["tree_status"] = type(exc).__name__
+                row["tree_status"] = "TREE_ERROR"
+                row["tree_error"] = type(exc).__name__
+                row["tree_http_status"] = getattr(exc, "code", None)
                 if getattr(exc, "code", None) in (401, 403, 429):
-                    break
+                    stopped.add(platform)
     return {"checked_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
             "scope": "public_repository_metadata_only", "lookback_days": 90,
             "catalogue_repositories": len(rows),
             "catalogue_paths_found": sum(len(x["catalogue_paths"]) for x in rows),
+            "search_coverage": {p: {"planned": len(QUERIES), "attempted": search_attempts[p],
+                                     "responses_read": search_successes[p], "trees_attempted": tree_attempts[p],
+                                     "stopped": p in stopped} for p in search_attempts},
+            "time_budget_reached": clock() >= deadline,
             "candidates": rows, "errors": errors,
             "channel_count": None, "playback_verified": False,
             "playlist_modified": False}

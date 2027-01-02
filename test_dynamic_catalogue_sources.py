@@ -3,19 +3,19 @@ import tempfile
 from pathlib import Path
 import unittest
 import urllib.error
-from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path
+from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS
 
 
 class DynamicCatalogueTests(unittest.TestCase):
     def test_path_filters(self):
-        for path in ("tr.m3u", "list/Turkce.m3u8"):
+        for path in ("tr.m3u", "list/Turkce.m3u8", "streams/tr.m3u"):
             self.assertTrue(safe_catalog_path(path))
         for path in ("streams/channel.m3u8", "radyo.m3u", "vod/movie.m3u", "../x.m3u", "/x.m3u", "x.ts"):
             self.assertFalse(safe_catalog_path(path))
 
     def test_requires_metadata_endpoints(self):
         for url in ("https://example.com/live.m3u8", "https://api.github.com/repos/a/b/contents/list.m3u",
-                    "http://api.github.com/search/repositories"):
+                    "http://api.github.com/search/repositories", "https://gitlab.com/api/v4/projects/abc/repository/files/movie.m3u8"):
             with self.assertRaises(ValueError):
                 read_json(url)
 
@@ -32,10 +32,13 @@ class DynamicCatalogueTests(unittest.TestCase):
                     {"full_name": "example/stale", "pushed_at": "2025-01-01T00:00:00Z"},
                     {"full_name": "example/private", "pushed_at": "2026-12-30T00:00:00Z", "private": True},
                 ]}
+            if "/repository/tree?" in url:
+                return [{"type": "blob", "path": "turk.m3u"}, {"type": "blob", "path": "radyo.m3u"}]
             return [{"path_with_namespace": "demo/turk", "last_activity_at": "2026-12-29T00:00:00Z", "visibility": "public"}]
         r = collect(fake, dt.date(2027, 1, 2))
         self.assertEqual(r["catalogue_repositories"], 2)
-        self.assertEqual(r["catalogue_paths_found"], 1)
+        self.assertEqual(r["catalogue_paths_found"], 2)
+        self.assertEqual(r["search_coverage"]["gitlab"]["trees_attempted"], 1)
         self.assertFalse(r["playlist_modified"])
         self.assertFalse(r["playback_verified"])
         self.assertIsNone(r["channel_count"])
@@ -90,8 +93,46 @@ class DynamicCatalogueTests(unittest.TestCase):
             raise TimeoutError("timed out")
         r = collect(fake, dt.date(2027, 1, 2))
         self.assertEqual(r["catalogue_repositories"], 0)
-        self.assertEqual(len(r["errors"]), 14)
+        self.assertEqual(len(r["errors"]), len(QUERIES)*2)
         self.assertEqual({row["error"] for row in r["errors"]}, {"ValueError", "TimeoutError"})
+
+    def test_gitlab_tree_limit_and_rate_stop(self):
+        calls = []
+        def fake(url):
+            if "github.com" in url:
+                return {"items": []}
+            if "/repository/tree?" in url:
+                calls.append(url)
+                raise urllib.error.HTTPError(url, 429, "rate limited", {}, None)
+            return [{"path_with_namespace": "demo/sub/turk" + str(i),
+                     "last_activity_at": "2027-01-01T00:00:00Z", "visibility": "public",
+                     "default_branch": "main"} for i in range(15)]
+        out = collect(fake, dt.date(2027, 1, 2))
+        self.assertEqual(len(calls), 1)
+        self.assertIn("demo%2Fsub%2F", calls[0])
+        self.assertEqual(sum(row["tree_status"] == "NOT_CHECKED_PLATFORM_STOPPED" for row in out["candidates"]), 14)
+        self.assertTrue(out["search_coverage"]["gitlab"]["stopped"])
+
+    def test_gitlab_full_metadata_page_is_partial(self):
+        def fake(url):
+            if "github.com" in url:
+                return {"items": []}
+            if "/repository/tree?" in url:
+                return [{"type": "blob", "path": "TR.m3u"}] * 100
+            return [{"path_with_namespace": "demo/turk", "last_activity_at": "2027-01-01"}]
+        result = collect(fake, dt.date(2027, 1, 2))
+        self.assertEqual(result["candidates"][0]["tree_status"], "PARTIAL_METADATA")
+        self.assertEqual(result["catalogue_paths_found"], 1)
+
+    def test_time_budget_stops_new_requests(self):
+        ticks = iter([0, 0] + [MAX_SCAN_SECONDS+1]*100)
+        calls = []
+        def fake(url):
+            calls.append(url)
+            return {"items": []}
+        result = collect(fake, dt.date(2027, 1, 2), clock=lambda: next(ticks))
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(result["time_budget_reached"])
 
 if __name__ == "__main__":
     unittest.main()

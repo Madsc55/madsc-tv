@@ -47,3 +47,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 2027 MAIN: EPG çevrimdışı PR/manuel testleri korunarak çift push kaldırıldı; keşif istek dosyası istisnası ve tam durum kodlu onay ret regresyonu doğrulandı. Yerel 143/143; GitHub CI bekleniyor.
 
 - 2 Ocak 2027: `scripts/protected_playlist_audit.py` 39 numaralı salt-okunur denetimde HEPSİ/YEDEKLER birebir aktarım tekrarını da tespit eder. Grup dışındaki tüm metadata/program/URL eşit olmalıdır; farklı alternatif korunur, otomatik silme yoktur. İki yeni ağsız regresyon; GitHub sonucu bekleniyor.
+
+- 2 Ocak 2027, taslak #84: dinamik GitHub/GitLab kamuya açık katalog dosya adı metadata keşfi ve 156 kayıt envanteri (`scripts/dynamic_catalogue_sources.py`). Önceki 8/8 ağsız test ve PR CI #53226511990 başarılı; genişletilmiş 11/11 yerel test başarılı, yeni PR CI bekleniyor. MAIN'e alınmadı; katalog içeriği veya yayın/oynatma doğrulaması değildir.
