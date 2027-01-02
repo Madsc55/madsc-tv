@@ -22,3 +22,6 @@
 - ASF TV: kendi sitesinde IPTV/HLS açıkça destekleniyor, bağlantı kutusu otomatik tarayıcı kontrolüne takıldı; ham adres elde edilemedi.
 - TEBA TV, Bartın TV, Edirne TV, Şehir Ekranı, TÜRSAB TV, LAÜ TV: yayıncı/kurum sayfası var, doğrudan dış oynatıcıya açık doğrulanmış IPTV adresi bulunmadı. Web sayfası M3U kaydı gibi eklenmedi.
 - HEPSİ 368, YEDEKLER 145→146, 526 fiziksel kayıt, 514 farklı URL. Kullanıcının diğer liste kayıtları korunmuştur. Bu çalışma canlı medya veya müzik indirmez; oynatma doğrulama yapılmadı.
+
+## 03:08 TSİ ek bulgu
+- TEBA TV: resmî sayfadaki 'Canlı izle' bağlantısı doğrudan `https://yayin.tebamedia.com/live/index.m3u8`; logo resmî sayfadan. Kullanıcı onayıyla YEDEKLER'e deneme kaydı eklendi. Web oynatıcısında yayın açılamadı uyarısı; cihaz oynatma/kalite henüz doğrulanmadı.
