@@ -1,3 +1,7 @@
+## 2 Ocak 2027 — IBO aday kimliği ve tarihsel kullanıcı karar kanıtı
+- IBO inceleme kuyruğu aynı URL özeti ve aynı ad taşıyan farklı kanal kimliklerini yanlışlıkla tek aday sayıyordu. Artık ayrı kimlikler, farklı adlar/çözünürlük etiketleri ve URL'ler korunur; eksik ad/URL özeti ile birleştirme yapılmaz. Aynı tam anahtarın tekrarı ayıklanır, kullanıcı onayı bekleyen adaylar kesin onaylanmaz. Ağsız test kümesine bağlandı.
+- Kural 8 için gerçek tarihi `madsc_kesif/kullanici_ibo_kararlari_2026-10-11.json` dosyasındaki dört ayrı olumlu ad kaydı kısmi kanıt olarak sayılır. Ad düzeyindeki tarihsel kayıt güncel URL/cihaz veya üretim uygulaması kanıtı değildir; gerçek kabul hâlâ kapalı. MAIN/playlist/arşiv değişmedi. Önceki #53291997380 18/18 başarılı; yeni K1 sonucu bekleniyor.
+
 ## 2 Ocak 2027 — K1 26 kural kanıt eşleştirmesi ve belge bütünlüğü
 - Önceki #53287775918 gerçek ağsız K1 CI 18/18 başarılı; gerçek runtime 0/26 ve 0/92. Mevcut kod ve fixture dosyaları okunarak daha önce eşleştirilmemiş 11 kural için kısmi kanıt adayları eklendi (25/26 kısmi, gerçek IBO kullanıcı olumlu karar kaydı kural 8 açık). Eşleştirilen dosyaların varlığı veya test adı, üretim/cihaz kanıtı değildir.
 - Aynı numaralı kural tekrarları set ile gizleniyordu; artık eksik, ek veya çift numara geçersiz. Toplu kabul, 26 satır görünse bile geçersiz kural belgesini reddeder. Ağsız regresyonlar eklendi, gerçek GitHub koşusu bekleniyor. MAIN, workflow, playlist ve 26/92 kabul koşulu korunur.

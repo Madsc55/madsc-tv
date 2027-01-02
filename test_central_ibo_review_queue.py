@@ -18,6 +18,24 @@ class IboIncelemeKuyruguTesti(unittest.TestCase):
         self.assertEqual(len(rows),2)
         self.assertEqual(status,"ADAY_LISTESI_OKUNDU")
 
+    def test_ayni_url_ve_ad_farkli_kimlikler_korunur(self):
+        raw={"candidate_results":[
+            {"channel":"TRT", "stream_sha256":"abc", "channel_id":"trt1"},
+            {"channel":"TRT", "stream_sha256":"abc", "channel_id":"trt2"},
+            {"channel":"TRT", "stream_sha256":"abc", "channel_id":"trt1"},
+            {"channel":"TRT", "stream_sha256":"abc"},
+            {"channel":"TRT 1080P FHD", "stream_sha256":"abc", "channel_id":"trt1"},
+            {"channel":"TRT", "stream_sha256":"def", "channel_id":"trt1"},
+        ]}
+        rows,status=prepare(raw)
+        self.assertEqual(len(rows),5)
+        self.assertEqual([x["channel_id"] for x in rows],["trt1","trt2","","trt1","trt1"])
+        self.assertTrue(all(x["ready_for_playlist"]=="HAYIR" for x in rows))
+
+    def test_ad_bilinmiyorsa_ayni_url_tek_kayit_sayilmaz(self):
+        rows,_=prepare({"candidate_results":[{"stream_sha256":"abc"},{"stream_sha256":"abc"}]})
+        self.assertEqual(len(rows),2)
+
     def test_eksik_kanit_uydurulmaz(self):
         self.assertEqual(prepare(None),([],"KAYNAK_KANITI_YOK"))
 

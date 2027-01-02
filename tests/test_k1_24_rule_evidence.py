@@ -30,15 +30,34 @@ class K124RuleEvidenceTests(unittest.TestCase):
 
     def test_existing_missing_evidence_is_mapped_without_runtime_acceptance(self):
         report = audit()
-        self.assertEqual(report["partial_evidence_count"], 25)
-        self.assertEqual(report["needs_evidence_count"], 1)
-        self.assertEqual([r["rule"] for r in report["rows"] if r["status"] == "NEEDS_EVIDENCE"], [8])
+        self.assertEqual(report["partial_evidence_count"], 26)
+        self.assertEqual(report["needs_evidence_count"], 0)
+        row8 = report["rows"][7]
+        self.assertEqual(row8["historical_named_positive_decision_count"], 4)
+        self.assertFalse(row8["current_playback_verified"])
+        self.assertFalse(row8["runtime_enforcement_verified"])
         for number in (7, 9, 10, 11, 12, 13, 14, 16, 18, 20, 23):
             row = report["rows"][number - 1]
             self.assertTrue(row["evidence_file_exists"])
             self.assertTrue(row["automated_test_candidates"])
             self.assertEqual(row["automated_test_candidates"], row["automated_test_files_present"])
             self.assertFalse(row["runtime_enforcement_verified"])
+
+    def test_working_history_does_not_infer_approval(self):
+        import json
+        from scripts.k1_24_rule_evidence import historical_working_decision_count
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "decisions.json"
+            self.assertEqual(historical_working_decision_count(p), 0)
+            for raw in ({}, {"working_preserved":["A"]},
+                        {"source":"User-tested in IBO Player","status":"technical_success","working_preserved":["A"]},
+                        {"source":"User-tested in IBO Player","status":"user_confirmed_not_working_removed_from_main","working_preserved":["A", None]}):
+                p.write_text(json.dumps(raw), encoding="utf-8")
+                self.assertEqual(historical_working_decision_count(p), 0)
+            p.write_text(json.dumps({"source":"User-tested in IBO Player",
+                "status":"user_confirmed_not_working_removed_from_main",
+                "working_preserved":["A", "A", "B"]}), encoding="utf-8")
+            self.assertEqual(historical_working_decision_count(p), 2)
 
     def test_duplicate_missing_or_extra_numbered_rules_do_not_pass(self):
         from scripts import k1_24_rule_evidence as evidence

@@ -32,6 +32,7 @@ ROOT_SUITES = (
     "test_five_category_runtime_integrity",
     "test_workflow_failure_gate",
     "test_five_category_evidence_transfer",
+    "test_central_ibo_review_queue",
 )
 
 def execute():

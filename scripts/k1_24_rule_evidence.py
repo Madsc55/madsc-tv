@@ -17,7 +17,7 @@ EVIDENCE = {
     5: ("scripts/k1_protected_integrity.py", "New channel approvals and alphabetical ordering"),
     6: ("scripts/k1_protected_integrity.py", "External and device backups"),
     7: ("scripts/central_isolated_git_restore.py", "Actual deleted-channel restoration remains to be demonstrated"),
-    8: (None, "IBO user-approved working channel records"),
+    8: ("madsc_kesif/kullanici_ibo_kararlari_2026-10-11.json", "Historical named working decisions only; exact URL/identity and production decision enforcement still need verification"),
     9: ("scripts/discovery_history_restore.py", "User failure decisions and technical history retention in production"),
     10: ("scripts/central_duplicate_test_audit.py", "Scheduled URL retest deduplication in production"),
     11: ("scripts/category_candidate_scoring.py", "Alternative URL review and production isolation from active list"),
@@ -42,6 +42,7 @@ EVIDENCE = {
 # Test files provide inspectable automated evidence, not proof of production enforcement.
 TEST_EVIDENCE = {
     7: ("test_central_isolated_git_restore.py",),
+    8: ("tests/test_k1_24_rule_evidence.py",),
     9: ("test_five_category_discovery_history.py", "test_ana_liste_saglik.py"),
     10: ("test_central_duplicate_test_audit.py", "test_five_category_discovery_history.py"),
     11: ("test_five_category_candidate_scoring.py", "test_central_ibo_review_queue.py"),
@@ -67,6 +68,22 @@ TEST_EVIDENCE = {
 }
 
 
+def historical_working_decision_count(path):
+    """Count recorded positive names, not current playback or URL-level proof."""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeError):
+        return 0
+    if not isinstance(raw, dict) or raw.get("source") != "User-tested in IBO Player":
+        return 0
+    if raw.get("status") != "user_confirmed_not_working_removed_from_main":
+        return 0
+    names = raw.get("working_preserved")
+    if not isinstance(names, list) or not all(isinstance(n, str) and n.strip() for n in names):
+        return 0
+    return len(set(n.strip() for n in names))
+
+
 def audit():
     source = RULES.read_text(encoding="utf-8")
     numbered = [int(n) for n in re.findall(r"(?m)^(\d+)\.\s", source)]
@@ -76,6 +93,8 @@ def audit():
     for number in range(1, 27):
         artifact, missing = EVIDENCE[number]
         exists = bool(artifact and (ROOT / artifact).is_file())
+        historical_count = historical_working_decision_count(ROOT / artifact) if number == 8 and exists else 0
+        partial = (historical_count > 0) if number == 8 else exists
         test_paths = TEST_EVIDENCE.get(number, ())
         tests_present = [p for p in test_paths if (ROOT / p).is_file()]
         rows.append({
@@ -84,8 +103,10 @@ def audit():
             "evidence_file_exists": exists,
             "automated_test_candidates": list(test_paths),
             "automated_test_files_present": tests_present,
+            **({"historical_named_positive_decision_count": historical_count,
+                "current_playback_verified": False} if number == 8 else {}),
             "runtime_enforcement_verified": False,
-            "status": "PARTIAL_EVIDENCE" if exists else "NEEDS_EVIDENCE",
+            "status": "PARTIAL_EVIDENCE" if partial else "NEEDS_EVIDENCE",
             "outstanding_verification": missing,
         })
     return {

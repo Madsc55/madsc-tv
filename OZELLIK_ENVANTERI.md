@@ -105,3 +105,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 2027 #85: K1 toplu kabul CLI'ı statik güvenlik olumsuzken normal modda da güvenli şekilde başarısız olur. Önceki CI #53275591608 18/18 paket başarılı; yeni dört ağsız çıkış kodu fixture'ı için CI bekleniyor. 26/92 gerçek kabul kapısı aynen.
 
 - 2 Ocak 2027 #85: K1 aday kanıt eşleştirmesinde 25/26 kural kısmi kapsama, kural 8 açık; çift/eksik/ek numaralı belge reddi, ağsız regresyon. Gerçek uygulama kabulü 0/26 ve 0/92; GitHub sonucu DEVAM_NOTU/PR kaydından izlenir.
+
+- 2 Ocak 2027: IBO inceleme kuyruğunda isim + URL özeti + kanal kimliği bazlı tekrar ayrımı; tarihsel IBO olumlu isim kararı ayrı kısmi kanıt olarak denetlenir. Gerçek cihaz/üretim doğrulaması değildir. Yeni ağsız K1 testi bekleniyor.
