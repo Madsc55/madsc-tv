@@ -15,16 +15,22 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import unicodedata
 from pathlib import Path
 
 QUERIES = (
     "iptv turkey", "iptv turkiye", "iptv türkçe", "m3u türk",
     "turkish tv playlist", "türk tv almanya", "türkçe tv kktc",
     "turkish tv diaspora", "türk tv avrupa",
+    "tr iptv m3u", "tr iptv m3u8", "türkiye iptv m3u",
+    "türkiye iptv m3u8", "türk iptv", "türkçe m3u8",
+    "turkish iptv m3u", "turkish live tv m3u8", "türk kanalları",
+    "türk tv isveç", "türkiye tv kanalları",
 )
 MAX_REPOS_PER_QUERY = 20
 MAX_GITHUB_TREES = 12
 MAX_GITHUB_SEARCHES = 4
+MAX_GITLAB_SEARCHES = 9
 MAX_GITLAB_TREES = 12
 GITLAB_TREE_PAGE_SIZE = 100
 MAX_SCAN_SECONDS = 300
@@ -82,6 +88,21 @@ def safe_catalog_path(path):
     return len(path) <= 200
 
 
+def query_plan(today, budget):
+    """Cover every rotating term across consecutive days, without raising request limits."""
+    remainder = QUERIES[1:]
+    width = min(budget - 1, len(remainder))
+    start = today.toordinal() * width % len(remainder)
+    return (QUERIES[0],) + tuple(remainder[(start + i) % len(remainder)] for i in range(width))
+
+
+def turkish_filename_hint(path):
+    """A name hint only: it does not prove catalogue content, language or authorization."""
+    text = unicodedata.normalize("NFKD", path.casefold().replace("ı", "i"))
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return bool(re.search(r"(^|[^a-z0-9])(tr|tur|turk|turkiye|turkce|turkish|turkey|kktc|turkkanallari)([^a-z0-9]|$)", text))
+
+
 def collect(fetch=read_json, today=None, clock=time.monotonic):
     today = today or dt.datetime.now(dt.timezone.utc).date()
     since = (today - dt.timedelta(days=90)).isoformat()
@@ -91,10 +112,9 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
     deadline = clock() + MAX_SCAN_SECONDS
     search_attempts = {"github": 0, "gitlab": 0}
     search_successes = {"github": 0, "gitlab": 0}
-    # Keep the Turkish baseline, rotate the remaining queries daily within a conservative budget.
-    offset = today.toordinal() % (len(QUERIES)-1)
-    rotating = QUERIES[1+offset:] + QUERIES[1:1+offset]
-    plans = {"github": (QUERIES[0],) + rotating[:MAX_GITHUB_SEARCHES-1], "gitlab": QUERIES}
+    # Keep the baseline on both platforms; rotate all remaining terms within existing budgets.
+    plans = {"github": query_plan(today, MAX_GITHUB_SEARCHES),
+             "gitlab": query_plan(today, MAX_GITLAB_SEARCHES)}
     for query in QUERIES:
         for platform in ("github", "gitlab"):
             if query not in plans[platform]:
@@ -142,7 +162,7 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
                         repos[key] = {"platform": platform, "repository": name, "updated": stamp,
                                       "branch": item.get("default_branch", "main"),
                                       "repository_page": ("https://github.com/" if platform == "github" else "https://gitlab.com/") + name,
-                                      "query_matches": [], "catalogue_paths": [],
+                                      "query_matches": [], "catalogue_paths": [], "turkish_filename_hints": [],
                                       "status": "SOURCE_CANDIDATE_NOT_VERIFIED"}
                     if query not in repos[key]["query_matches"]:
                         repos[key]["query_matches"].append(query)
@@ -183,7 +203,8 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
                 paths = {e["path"] for e in entries if isinstance(e, dict)
                          and e.get("type") == "blob" and isinstance(e.get("path"), str)
                          and safe_catalog_path(e["path"])}
-                row["catalogue_paths"] = sorted(paths)[:MAX_CATALOG_FILES_PER_REPO]
+                row["catalogue_paths"] = sorted(paths, key=lambda p: (not turkish_filename_hint(p), p.casefold(), p))[:MAX_CATALOG_FILES_PER_REPO]
+                row["turkish_filename_hints"] = [p for p in row["catalogue_paths"] if turkish_filename_hint(p)]
                 # A maximum-sized GitLab page may have more entries. Never call that exhaustive.
                 row["tree_truncated"] = (bool(data.get("truncated")) if platform == "github"
                                          else len(entries) >= GITLAB_TREE_PAGE_SIZE)
@@ -199,6 +220,7 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
             "scope": "public_repository_metadata_only", "lookback_days": 90,
             "catalogue_repositories": len(rows),
             "catalogue_paths_found": sum(len(x["catalogue_paths"]) for x in rows),
+            "turkish_filename_hint_count": sum(len(x["turkish_filename_hints"]) for x in rows),
             "search_coverage": {p: {"planned": len(plans[p]), "available_queries": len(QUERIES),
                                      "selected_queries": list(plans[p]), "attempted": search_attempts[p],
                                      "responses_read": search_successes[p], "trees_attempted": tree_attempts[p],

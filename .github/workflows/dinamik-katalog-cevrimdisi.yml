@@ -64,7 +64,7 @@ jobs:
           successful_trees = sum(row.get("tree_status") in ("METADATA_READ", "PARTIAL_METADATA") for row in report["candidates"])
           summary = {"registered": inv["registered"], "legacy_selected": inv["legacy_selected"],
                      "search_coverage": report["search_coverage"], "metadata_repositories": report["catalogue_repositories"],
-                     "catalogue_paths": report["catalogue_paths_found"], "successful_trees": successful_trees,
+                     "catalogue_paths": report["catalogue_paths_found"], "turkish_filename_hints": report["turkish_filename_hint_count"], "successful_trees": successful_trees,
                      "time_budget_reached": report["time_budget_reached"],
                      "errors": len(report["errors"]), "http_statuses": [e.get("http_status") for e in report["errors"]],
                      "tree_http_statuses": [r.get("tree_http_status") for r in report["candidates"] if r.get("tree_http_status")],

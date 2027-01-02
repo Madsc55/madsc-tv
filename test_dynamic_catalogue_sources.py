@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch, MagicMock
 import urllib.error
-from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES
+from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint
 
 
 class DynamicCatalogueTests(unittest.TestCase):
@@ -13,6 +13,40 @@ class DynamicCatalogueTests(unittest.TestCase):
             self.assertTrue(safe_catalog_path(path))
         for path in ("streams/channel.m3u8", "radyo.m3u", "vod/movie.m3u", "../x.m3u", "/x.m3u", "x.ts"):
             self.assertFalse(safe_catalog_path(path))
+
+    def test_rotating_terms_cover_all_queries_without_more_requests(self):
+        day = dt.date(2027, 1, 2)
+        self.assertEqual(len(QUERIES), 20)
+        self.assertEqual(len(set(QUERIES)), len(QUERIES))
+        for budget in (MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES):
+            seen = set()
+            days = (len(QUERIES) - 1 + budget - 2) // (budget - 1)
+            for n in range(days):
+                plan = query_plan(day + dt.timedelta(days=n), budget)
+                self.assertEqual(len(plan), budget)
+                self.assertEqual(plan[0], QUERIES[0])
+                self.assertEqual(len(set(plan)), budget)
+                seen.update(plan)
+            self.assertEqual(seen, set(QUERIES))
+
+    def test_turkish_filename_hint_is_prioritized_not_approved(self):
+        for path in ("TR.m3u", "Dünya/Türkçe.m3u8", "Türkiye IPTV.m3u", "TurkKanallari.m3u", "KKTc.m3u"):
+            self.assertTrue(turkish_filename_hint(path))
+        self.assertFalse(turkish_filename_hint("country/sweden.m3u"))
+        def fake(url):
+            if "/git/trees/" in url:
+                return {"tree": [{"type":"blob", "path":f"a{i:02}.m3u"} for i in range(25)]
+                        + [{"type":"blob", "path":"z/Türkçe.m3u"}]}
+            if "github.com" in url:
+                return {"items":[{"full_name":"demo/public", "private":False,
+                                  "pushed_at":"2027-01-01", "default_branch":"main"}]}
+            return []
+        r = collect(fake, dt.date(2027,1,2))
+        row = r["candidates"][0]
+        self.assertEqual(row["catalogue_paths"][0], "z/Türkçe.m3u")
+        self.assertEqual(r["turkish_filename_hint_count"], 1)
+        self.assertEqual(row["status"], "SOURCE_CANDIDATE_NOT_VERIFIED")
+        self.assertIsNone(r["channel_count"])
 
     def test_requires_metadata_endpoints(self):
         for url in ("https://example.com/live.m3u8", "https://api.github.com/repos/a/b/contents/list.m3u",
@@ -94,7 +128,7 @@ class DynamicCatalogueTests(unittest.TestCase):
             raise TimeoutError("timed out")
         r = collect(fake, dt.date(2027, 1, 2))
         self.assertEqual(r["catalogue_repositories"], 0)
-        self.assertEqual(len(r["errors"]), len(QUERIES)+MAX_GITHUB_SEARCHES)
+        self.assertEqual(len(r["errors"]), MAX_GITLAB_SEARCHES+MAX_GITHUB_SEARCHES)
         self.assertEqual({row["error"] for row in r["errors"]}, {"ValueError", "TimeoutError"})
 
     def test_gitlab_tree_limit_and_rate_stop(self):
