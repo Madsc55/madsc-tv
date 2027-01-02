@@ -181,5 +181,145 @@
         "AKİT TV (arşiv)"
       ]
     }
+  ],
+  "endpoint_metadata": [
+    {
+      "name": "A SPOR 2 1080P FHD",
+      "host": "rnttwmjcin.turknet.ercdn.net",
+      "line": 28,
+      "skip": null
+    },
+    {
+      "name": "NTV 2 720P HD",
+      "host": "dogus.daioncdn.net",
+      "line": 435,
+      "skip": null
+    },
+    {
+      "name": "NTV 2 1080P FHD",
+      "host": "dogus.daioncdn.net",
+      "line": 437,
+      "skip": null
+    },
+    {
+      "name": "TELE 1 1080P FHD",
+      "host": "tele1-live.ercdn.net",
+      "line": 551,
+      "skip": null
+    },
+    {
+      "name": "TRT 2 720P HD",
+      "host": "tv-trt2.medya.trt.com.tr",
+      "line": 615,
+      "skip": null
+    },
+    {
+      "name": "TRT 2 1440P QHD [GEO-BLOCKED]",
+      "host": "tv-trt2.medya.trt.com.tr",
+      "line": 617,
+      "skip": "GEO_RESTRICTION_LABEL"
+    },
+    {
+      "name": "TV8 2 1080P FHD",
+      "host": "tv8.daioncdn.net",
+      "line": 707,
+      "skip": "QUERY_PRESENT"
+    },
+    {
+      "name": "TV8 3 1080P FHD",
+      "host": "tv8.daioncdn.net",
+      "line": 709,
+      "skip": "QUERY_PRESENT"
+    },
+    {
+      "name": "KANAL 7",
+      "host": "kanal7-live.daioncdn.net",
+      "line": 803,
+      "skip": null
+    },
+    {
+      "name": "KANAL 7 1080P FHD [NOT 24/7]",
+      "host": "kanal7-live.daioncdn.net",
+      "line": 805,
+      "skip": null
+    },
+    {
+      "name": "NTV 1080P FHD",
+      "host": "dogus-live.daioncdn.net",
+      "line": 857,
+      "skip": null
+    },
+    {
+      "name": "STAR TV",
+      "host": "dogus-live.daioncdn.net",
+      "line": 891,
+      "skip": null
+    },
+    {
+      "name": "TELE1",
+      "host": "tele1-live.ercdn.net",
+      "line": 901,
+      "skip": null
+    },
+    {
+      "name": "TEVE2",
+      "host": "demiroren-live.daioncdn.net",
+      "line": 903,
+      "skip": null
+    },
+    {
+      "name": "TLC",
+      "host": "dogus-live.daioncdn.net",
+      "line": 915,
+      "skip": null
+    },
+    {
+      "name": "TRT 3 720P HD",
+      "host": "tv-trt3.live.trt.com.tr",
+      "line": 925,
+      "skip": null
+    },
+    {
+      "name": "TRT BELGESEL 720P HD",
+      "host": "tv-trtbelgesel.medya.trt.com.tr",
+      "line": 927,
+      "skip": null
+    },
+    {
+      "name": "TRT BELGESEL 720P HD",
+      "host": "tv-trtbelgesel.medya.trt.com.tr",
+      "line": 929,
+      "skip": null
+    },
+    {
+      "name": "TRT SPOR 1440P QHD [GEO-BLOCKED]",
+      "host": "tv-trtspor1.medya.trt.com.tr",
+      "line": 943,
+      "skip": "GEO_RESTRICTION_LABEL"
+    },
+    {
+      "name": "TRT SPOR YİLDİZ 1440P QHD [GEO-BLOCKED]",
+      "host": "trt.daioncdn.net",
+      "line": 947,
+      "skip": "QUERY_PRESENT"
+    },
+    {
+      "name": "TV8",
+      "host": "tv8-live.daioncdn.net",
+      "line": 981,
+      "skip": null
+    },
+    {
+      "name": "TV8",
+      "host": "tv8-live.daioncdn.net",
+      "line": 983,
+      "skip": null
+    },
+    {
+      "name": "TV8.5",
+      "host": "tv8-live.daioncdn.net",
+      "line": 985,
+      "skip": null
+    }
   ]
 }

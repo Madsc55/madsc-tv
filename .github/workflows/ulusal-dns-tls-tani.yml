@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/ulusal_dns_tls_tani.py'
       - 'test_ulusal_dns_tls_tani.py'
+      - 'scripts/ulusal_head_tani.py'
+      - 'test_ulusal_head_tani.py'
       - 'raporlar/ULUSAL_YAYIN_DNS_TLS_KAPSAM_2027-01-02.json'
       - '.github/workflows/ulusal-dns-tls-tani.yml'
 permissions:
@@ -23,9 +25,12 @@ jobs:
         with:
           python-version: '3.12'
       - name: Ağsız hata sınıflandırma testleri
-        run: python3 -m unittest -v test_ulusal_dns_tls_tani
+        run: python3 -m unittest -v test_ulusal_dns_tls_tani test_ulusal_head_tani
       - name: Yalnız DNS ve TLS anlaşmasını ölç
         run: python3 scripts/ulusal_dns_tls_tani.py
+        timeout-minutes: 3
+      - name: Mevcut adreslerde yalnız HEAD yanıt başlığını ölç
+        run: python3 scripts/ulusal_head_tani.py
         timeout-minutes: 3
       - name: Korunan dosya bütünlüğünü doğrula
         if: always()
@@ -35,6 +40,8 @@ jobs:
         if: always()
         with:
           name: ulusal-dns-tls-tani
-          path: ulusal_dns_tls_sonuc.json
+          path: |
+            ulusal_dns_tls_sonuc.json
+            ulusal_head_sonuc.json
           if-no-files-found: warn
           retention-days: 14
