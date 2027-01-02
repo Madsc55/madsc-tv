@@ -57,6 +57,7 @@ jobs:
           python3 -m json.tool madsc_merkezi_denetim/k1-26-guvenlik-kurali-raporu.json > /dev/null
           python3 - <<'PY'
           import json
+          import os
           from pathlib import Path
           report = json.loads(Path("madsc_merkezi_denetim/k1-26-guvenlik-kurali-raporu.json").read_text())
           rows = report.get("rows", [])
@@ -68,6 +69,9 @@ jobs:
           if len(rows) != 26 or not report.get("rule_count_valid"):
               raise SystemExit("K1 BELGE HATASI: 26 kuralin envanteri gecersiz")
           if len(verified) != 26:
+              if os.environ.get("GITHUB_OUTPUT"):
+                  with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                      print(f"unverified={len(rows) - len(verified)}", file=output)
               unresolved = [row for row in rows if row.get("runtime_enforcement_verified") is not True]
               print("::group::K1 eksik gercek uygulama kanitlari")
               for row in unresolved:
@@ -136,7 +140,11 @@ jobs:
             failed=1
           fi
           if [[ "${{ steps.rule_evidence.outcome }}" != "success" ]]; then
-            echo "::error::26 guvenlik kurali kanit raporu olusturulamadi veya atlandi."
+            if [[ -n "${{ steps.rule_evidence.outputs.unverified }}" ]]; then
+              echo "::error::K1 raporu olustu. Canli uygulamasi dogrulanamayan kural sayisi: ${{ steps.rule_evidence.outputs.unverified }}/26."
+            else
+              echo "::error::K1 rapor adimi atlandi veya rapor uretimi/dogrulamasi basarisiz oldu."
+            fi
             failed=1
           fi
           if [[ "${{ steps.protected_integrity.outcome }}" != "success" ]]; then
