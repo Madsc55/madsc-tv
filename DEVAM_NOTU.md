@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — K5 kanıt regresyonunu mevcut K1 ağsız CI'a bağlama (#85)
+- Kategori kanıt aktarımı testleri daha önce yalnız K5 tam zincirinde çalışıyordu; güvenlik nedeniyle zincir durduğunda gerçek GitHub regresyon kanıtı alınamıyordu. Mevcut salt-okunur `scripts/acceptance_26_92.py` kök test kümesine `test_five_category_evidence_transfer` eklendi, CI kapsamı regresyon testi eklendi. Yeni workflow yok, canlı keşif/test yok; 26/92 kabul kapıları aynen. #85 izole dalında mevcut K1 CI sonucu bekleniyor.
+
 ## 2 Ocak 2027 — K5 kanıt aktarımı eksik/eski rapor regresyonu (izole taslak)
 - Birleşik dalın son gerçek #53207411958 koşusunda K1 26 gerçek uygulama kanıtı eksikliğiyle durdu; sonraki kategoriler atlandı. K5 ayrıca `kategori_kanit_aktarimi.json` için FileNotFoundError verdi. Önceki K1 #53207411997 ve bütünleşik hızlı #53207411998 başarılı; asıl 26/92 kabulü açık.
 - Eksik rapor artık açıkça kabul blokajı olarak hata verir; kapı gevşetilmedi. Mevcut koşu/commit, kaynak iş ve artifact kimlikleri, kategori/dosya ilişkilendirmesi, yanlış onay ve bağlantı güvenliği yeniden denetlenir. Eski veya yanlış kanıt kabul edilmez. 11/11 ağsız gerçek kaynak-fixture testi başarılı; iki yeni regresyon eski kodda başarısız. Üretim/medya/playlist değişikliği yok; K1/K5 canlı kabul başarılı denmez. İzole dal, birleşik geliştirme dalına yönelik taslak; MAIN'e aktarılmadı.

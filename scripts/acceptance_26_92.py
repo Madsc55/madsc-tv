@@ -28,6 +28,12 @@ SUITES = [
     "test_five_system_cutover_readiness.py",
 ]
 
+ROOT_SUITES = (
+    "test_five_category_runtime_integrity",
+    "test_workflow_failure_gate",
+    "test_five_category_evidence_transfer",
+)
+
 def execute():
     from scripts.k1_24_rule_evidence import audit as security_audit
     from scripts.five_category_92_workflow_audit import inspect
@@ -52,7 +58,7 @@ def execute():
         except OSError as exc:
             tests.append({"suite": name, "passed": False, "returncode": None,
                           "log_tail": str(exc)})
-    for name in ("test_five_category_runtime_integrity", "test_workflow_failure_gate"):
+    for name in ROOT_SUITES:
         try:
             runtime = subprocess.run([sys.executable, "-m", "unittest", "discover",
                                       "-s", ".", "-p", name + ".py", "-v"],

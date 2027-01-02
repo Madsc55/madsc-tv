@@ -99,3 +99,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 2027 K1/K5 geliştirme dalı: 92 eski workflow + sonradan eklenen VOD regresyonu ayrı raporlanır; K1 kapsamı 100 workflow. 17/17 yerel güvenlik paketi başarılı; canlı kabul 0/26 ve 0/92 değişmedi.
 
 - 2 Ocak 2027 K1: Türkçe/Unicode ve FAVORITES eşdeğer korunan adlar için gerçek Git ve çalışma anı snapshot regresyonları eklendi. 50/50 hedefli, 17/17 paket; MAIN ve protected veri korunur.
+
+- 2 Ocak 2027 #85: K5 kategori kanıt aktarımı regresyonları mevcut K1 salt-okunur çevrimdışı CI kapsamına dahil edildi. Yeni workflow veya canlı test yok; GitHub sonucu bekleniyor ve 26/92 gerçek kabul kapısı korunur.
