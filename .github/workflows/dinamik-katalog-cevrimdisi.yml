@@ -46,7 +46,7 @@ jobs:
         timeout-minutes: 6
         env:
           MADSC_METADATA_GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/dynamic_catalogue_sources.py --query-batch 6
+        run: python3 scripts/dynamic_catalogue_sources.py --query-batch 7
       - name: Korunan dosyaları ve gerçek metadata yanıtını doğrula
         shell: bash
         run: |
@@ -57,7 +57,7 @@ jobs:
           from pathlib import Path
           report = json.loads(Path("madsc_kesif/dynamic_catalogue_sources.json").read_text(encoding="utf-8"))
           assert report["scope"] == "public_repository_metadata_only"
-          assert report["query_batch"] == 6
+          assert report["query_batch"] == 7
           reviewed = report["reviewed_project_priority"]
           ledger = json.loads(Path("raporlar/KATALOG_ADAY_KOKEN_INCELEMESI_20270102.json").read_text(encoding="utf-8"))
           assert reviewed["ledger_repository_count"] == ledger["reviewed_repository_count"]

@@ -41,3 +41,8 @@ Ağsız gerçek denetim: 8/8 test başarılı; 156 kayıt, 156 farklı katalog a
 2 Ocak 20:08 TSİ: kullanıcı devam. Önceki gerçek #53329079868 sonucundaki iki repo/yedi yolu inceleme ledger'ına eklendi (21 repo, 56 yol); 3 Türkçe adlı adayın köken kanıtı yok, 4 dil/kategori belirsiz. Bu ledger'da aynı platform/depo/dosya yolu iki kez sayılmaz; geçersiz yol reddedilir, bir ağsız regresyon. Sorgu grubu4, aynı istek ve zaman sınırı; registry/MAIN/playlist değişmez ve medya alınmaz. Gerçek CI bekleniyor.
 
 2 Ocak 20:17 TSİ: 66 aday / 27 repo ledger'ına altı yeni repo ve 10 yol önceki kanıtlarla eklendi. Önceki kesin metadata yolu ile yeni yol karşılaştırması artık otomatik raporlanır; aynı repo içindeki farklı dosya yolu yeni aday olabilir, gerçek onaylanmış katalog değildir. Bir ağsız regresyon, sorgu grubu5; mevcut istek/süre sınırı, MAIN/playlist/medya değişmez.
+
+
+## 2 Ocak 2027 — Katalog köken incelemesi 81 aday
+- 22:00 TSİ: #53334707949 2/2 başarılı, 34/34 ağsız regresyon; 13 yeni güncel ayrı dosya yolu, üç depo. 81 dosya/32 depo köken ledger'ı; yeni uygun kayıt 0, 156/306. Önceki artifact 18480057307 doğrulandı. MAIN'in 72 arşiv ve beş logo düzeltmesi birebir korundu. Grup 7 farklı bounded metadata sorgusu; medya/playlist/kayıt değişikliği yok. Yeni CI bekleniyor.
+

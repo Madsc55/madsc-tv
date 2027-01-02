@@ -1,16 +1,16 @@
 {
-  "checked_at": "2027-01-02T17:50:00Z",
+  "checked_at": "2027-01-02T19:00:00Z",
   "scope": "catalogue_path_and_public_repository_readme_metadata_only",
   "target": 306,
   "registered": 156,
   "verified_new_catalogues": 0,
-  "reviewed_repository_count": 29,
-  "reviewed_file_paths": 68,
+  "reviewed_repository_count": 32,
+  "reviewed_file_paths": 81,
   "status_counts": {
     "ESKİ": 1,
-    "KARIŞIK_KAPSAM": 5,
+    "KARIŞIK_KAPSAM": 16,
     "MEVCUT_TÜREV": 33,
-    "KANIT_EKSİK": 19,
+    "KANIT_EKSİK": 21,
     "ERİŞİM_ANAHTARI": 3,
     "RADYO": 1,
     "DİL_KAPSAMI_BELİRSİZ": 5,
@@ -26,7 +26,8 @@
     53324407171,
     53329079868,
     53329589957,
-    53330800174
+    53330800174,
+    53334707949
   ],
   "rows": [
     {
@@ -610,6 +611,136 @@
       "platform": "github",
       "blob_identity": "git-sha1:b83fc67db2692cca05c6a55663a379a132d698c9",
       "last_commit_age_days": 10
+    },
+    {
+      "repo": "yusfcicek/tv-kanallar",
+      "path": "docs/kanallar.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README iptv-org ve yayıncı siteleri karışık derlemesi; bağımsızlık ve harici kullanım kanıtı yok.",
+      "readme_sha": "6af50d23dddce8f8135996efb41731c0acac00ec",
+      "platform": "github",
+      "blob_identity": "git-sha1:5c688672cbba03ba820c8ccbc57ae8e047dbc759",
+      "last_commit_age_days": 2
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "bolumler/belgesel-tv.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:3fa551421c001db39029b5bb098a2f5f5a2f4b9b",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "bolumler/diger.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:cee417c7a3763943cc045a0857f455b6dcc55a38",
+      "last_commit_age_days": 41
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "bolumler/si-nema-tv.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:ba2598985bd5346906c1e04f1dca79306569d600",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "bolumler/spor-tv.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:f420fefff63926c38ad4215033ad08a9e9085e01",
+      "last_commit_age_days": 16
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "bolumler/super-li-g.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:a446be1b73dce5f84782380319adf58518411291",
+      "last_commit_age_days": 22
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "by_iptv.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:742b020bb395102c9864e05509f7efc8e5968653",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "by_iptv_full.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:c73f934d95480c4cedd7dd319ec6a91d29f1d2be",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "paket.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:c0a8b58e335b75dc22b8dc5ee9b211cbf54f1956",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "spor.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:caf59ad983ed9a28d43b5db292d4f094d32f2193",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "tv.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:1932ccc84a2abb0cd2bac30891c06a7f96e53cae",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "eakcabag/canli-tv",
+      "path": "ulusal.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "README ücretli VIP spor/paket içeriyor; bu dosya için ayrı yayıncı kökeni veya harici oynatma kanıtı yok.",
+      "readme_sha": "e2a49c8d9bce201398d34859c5fe65b443978428",
+      "platform": "github",
+      "blob_identity": "git-sha1:14a8516202236d6f4ec4beb1bae46a67bbdc9f90",
+      "last_commit_age_days": 3
+    },
+    {
+      "repo": "Hamsidenoyunlar/Turkiye-IPTV",
+      "path": "Turkiye_Duzenli_IPTV_Kasim_2026.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README erişilemedi (404); yalnız dosya adı ve commit metadata kanıtı.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:f1fb2258d302b957b86c5607f76d30640f3b168d",
+      "last_commit_age_days": 54
     }
   ],
   "web_directory_reviews": [
