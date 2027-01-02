@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch, MagicMock
 import urllib.error
-from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary, turkish_fold, turkish_character_hint, metadata_date, add_file_freshness, MAX_FILE_HISTORY_REQUESTS
+from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary, turkish_fold, turkish_character_hint, metadata_date, add_file_freshness, MAX_FILE_HISTORY_REQUESTS, declared_upstream_hints
 
 
 class DynamicCatalogueTests(unittest.TestCase):
@@ -89,7 +89,7 @@ class DynamicCatalogueTests(unittest.TestCase):
         self.assertEqual(s["remaining_distinct_addresses_to_target"],302)
         self.assertEqual(s["unresolved_registry_project_hints"],1)
         self.assertEqual(s["catalogue_path_relation_counts"],{
-            "REGISTERED_PROJECT_HINT":2,"FORK_OR_MIRROR_HINT":1,"UNREGISTERED_REPOSITORY_NOT_VERIFIED":2})
+            "REGISTERED_PROJECT_HINT":2,"FORK_OR_MIRROR_HINT":1,"DECLARED_REGISTERED_UPSTREAM_HINT":0,"UNREGISTERED_REPOSITORY_NOT_VERIFIED":2})
         self.assertEqual(s["verified_new_sources"],0)
         self.assertFalse(s["registry_modified"])
         self.assertFalse(s["independence_verified"])
@@ -169,6 +169,35 @@ class DynamicCatalogueTests(unittest.TestCase):
         changed["candidates"][0]["catalogue_paths"][0]="other.m3u"
         other=add_file_freshness(changed,fake,dt.date(2027,1,2))
         self.assertNotEqual(out["candidate_set_sha256"],other["candidate_set_sha256"])
+
+    def test_declared_upstream_requires_explicit_dependency(self):
+        projects={"github:iptv-org/iptv","github:dearbulut/iptv"}
+        self.assertEqual(declared_upstream_hints("Rebuilt daily from iptv-org",projects),["github:iptv-org/iptv"])
+        self.assertEqual(declared_upstream_hints("based on Dearbulut",projects),["github:dearbulut/iptv"])
+        self.assertEqual(declared_upstream_hints("alternative to iptv-org",projects),[])
+        self.assertEqual(declared_upstream_hints("based on not-iptv-org-fake",set()),[])
+
+    def test_tree_budget_prioritizes_other_repositories_and_separates_declared_derivative(self):
+        tree_calls=[]
+        known={"github:iptv-org/iptv"}
+        def fake(url):
+            if "/git/trees/" in url:
+                tree_calls.append(url)
+                return {"tree":[{"type":"blob","path":"TR.m3u"}]}
+            if "github.com" in url:
+                return {"items":[{"full_name":"copy/atlas","private":False,"pushed_at":"2027-01-02","description":"rebuilt daily from iptv-org"},
+                    {"full_name":"iptv-org/iptv","private":False,"pushed_at":"2027-01-02"}]+
+                    [{"full_name":f"new/tr-iptv-{i}","private":False,"pushed_at":"2027-01-01"} for i in range(12)]}
+            return []
+        r=collect(fake,dt.date(2027,1,2),registered_projects=known)
+        self.assertEqual(len(tree_calls),12)
+        self.assertTrue(all("/new/" in u for u in tree_calls))
+        inventory={"registered":1,"distinct_catalogue_addresses":1,"sources":[{"project_hint":"github:iptv-org/iptv"}]}
+        growth=source_growth_summary(r,inventory)
+        self.assertEqual(growth["repository_relation_counts"]["DECLARED_REGISTERED_UPSTREAM_HINT"],1)
+        self.assertEqual(growth["repository_relation_counts"]["REGISTERED_PROJECT_HINT"],1)
+        self.assertEqual(growth["catalogue_path_relation_counts"]["UNREGISTERED_REPOSITORY_NOT_VERIFIED"],12)
+        self.assertEqual(growth["verified_new_sources"],0)
 
     def test_requires_metadata_endpoints(self):
         for url in ("https://example.com/live.m3u8", "https://api.github.com/repos/a/b/contents/list.m3u",

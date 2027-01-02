@@ -65,3 +65,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 18.27 TSİ #84: katalog dosyası güncelliği ayrı commit-tarih metadata örneklemesi, en fazla altı istek; yeni dosya/izin/oynatma kanıtı değildir. CI bekleniyor.
 
 - 2 Ocak 18.32 TSİ #84: kalan tarih kontrolü kapsamında 30 istek (120s) bounded metadata; aday kümesi özeti, 29 tekil yol testi; ortak 300s, 401/403/429 duruşu korunur. CI bekleniyor.
+
+- 2 Ocak 18.44 TSİ #84: mevcut upstream beyanı, fork ve bilinen depo ailelerini ayrı gösterip diğer Türkçe adayları ağaç bütçesinde önceliklendirir. CI bekleniyor.

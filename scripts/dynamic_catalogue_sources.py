@@ -148,8 +148,28 @@ def metadata_date(stamp):
         return None
 
 
-def collect(fetch=read_json, today=None, clock=time.monotonic):
+def declared_upstream_hints(description, registered_projects):
+    """Recognize stated dependencies on registered project names, not content proof."""
+    if not isinstance(description, str):
+        return []
+    text = turkish_fold(description)[:2000]
+    # Require explicit provenance wording; a casual mention or comparison is insufficient.
+    clues = r"(?:rebuilt|built|generated|derived|copied|sourced|mirrored|forked)\s+(?:daily\s+)?from|based\s+on|matched\s+to|mirror\s+of|fork\s+of|turetilmis|kaynak\s+olarak"
+    results = []
+    for project in sorted(registered_projects):
+        owner_repo = project.partition(":")[2]
+        owner = owner_repo.split("/")[0]
+        if not owner:
+            continue
+        name = r"(?<![a-z0-9])" + re.escape(owner) + r"(?![a-z0-9])"
+        if re.search(r"(?:" + clues + r")[^\n]{0,80}" + name, text):
+            results.append(project)
+    return results
+
+
+def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projects=None):
     today = today or dt.datetime.now(dt.timezone.utc).date()
+    registered_projects = set(registered_projects or ())
     since = (today - dt.timedelta(days=90)).isoformat()
     repos = {}
     errors = []
@@ -210,6 +230,7 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
                                       "repository_page": ("https://github.com/" if platform == "github" else "https://gitlab.com/") + name,
                                       "query_matches": [], "catalogue_paths": [], "turkish_filename_hints": [], "turkish_character_hints": [],
                                       "fork_or_mirror_hint": (item.get("fork") is True or bool(item.get("forked_from_project")) or bool(item.get("mirror_url"))),
+                                      "declared_upstream_hints": declared_upstream_hints(item.get("description"), registered_projects),
                                       "status": "SOURCE_CANDIDATE_NOT_VERIFIED"}
                     if query not in repos[key]["query_matches"]:
                         repos[key]["query_matches"].append(query)
@@ -221,7 +242,12 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
     rows = sorted(repos.values(), key=lambda x: (x["updated"], x["repository"]), reverse=True)
     tree_attempts = {"github": 0, "gitlab": 0}
     for platform, maximum in (("github", MAX_GITHUB_TREES), ("gitlab", MAX_GITLAB_TREES)):
-        for row in (r for r in rows if r["platform"] == platform):
+        platform_rows = [r for r in rows if r["platform"] == platform]
+        # Prioritize repositories not already known or explicitly derived; keep hints visible.
+        platform_rows.sort(key=lambda r: (r["platform"] + ":" + r["repository"].casefold() in registered_projects
+                                         or bool(r["declared_upstream_hints"]) or r["fork_or_mirror_hint"],
+                                         not turkish_filename_hint(r["repository"])))
+        for row in platform_rows:
             if platform in stopped:
                 row["tree_status"] = "NOT_CHECKED_PLATFORM_STOPPED"
                 continue
@@ -316,7 +342,7 @@ def source_growth_summary(report, inventory, target=306):
             unknown += 1
         else:
             groups[project] = groups.get(project, 0) + 1
-    counts = {"REGISTERED_PROJECT_HINT": 0, "FORK_OR_MIRROR_HINT": 0,
+    counts = {"REGISTERED_PROJECT_HINT": 0, "FORK_OR_MIRROR_HINT": 0, "DECLARED_REGISTERED_UPSTREAM_HINT": 0,
               "UNREGISTERED_REPOSITORY_NOT_VERIFIED": 0}
     path_counts = dict.fromkeys(counts, 0)
     for row in report["candidates"]:
@@ -325,6 +351,8 @@ def source_growth_summary(report, inventory, target=306):
             relation = "REGISTERED_PROJECT_HINT"
         elif row.get("fork_or_mirror_hint") is True:
             relation = "FORK_OR_MIRROR_HINT"
+        elif row.get("declared_upstream_hints"):
+            relation = "DECLARED_REGISTERED_UPSTREAM_HINT"
         else:
             relation = "UNREGISTERED_REPOSITORY_NOT_VERIFIED"
         row["registry_relation"] = relation
@@ -472,9 +500,11 @@ def main():
     token = os.getenv("MADSC_METADATA_GITHUB_TOKEN", "")
     start = time.monotonic()
     fetch = partial(read_json, github_token=token or None)
-    report = collect(fetch=fetch)
+    inventory = configured_inventory(Path(__file__).resolve().parents[1] / "madsc_akilli_kesif.py")
+    known_projects = {row["project_hint"] for row in inventory["sources"] if row["project_hint"]}
+    report = collect(fetch=fetch, registered_projects=known_projects)
     report["github_authentication"] = "ACTIONS_READ_ONLY" if token else "PUBLIC_UNAUTHENTICATED"
-    report["configured_inventory"] = configured_inventory(Path(__file__).resolve().parents[1] / "madsc_akilli_kesif.py")
+    report["configured_inventory"] = inventory
     report["source_growth"] = source_growth_summary(report, report["configured_inventory"])
     report["file_freshness"] = add_file_freshness(report, fetch=fetch, overall_deadline=start + MAX_SCAN_SECONDS)
     output.parent.mkdir(parents=True, exist_ok=True)

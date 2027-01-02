@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — Açık upstream beyanı ile yeni kaynak önceliği
+- Kullanıcı 18:44 TSİ bağımsız kaynak keşfine devam dedi. 29/29 tarih + artifact köken analizinde 24 iptv-org türevi, 1 eski, 4 doğrulanmamış. #84 depo açıklamasında açık 'built/rebuilt/derived from' vb. kayıtlı kaynak beyanları ayrı ipucu; mevcut/proje türevi/fork önceliği düşürülür, Türkçe ad ipuçları öncelik, 12 ağaç/4/9 arama sınırı korunur. Metadata ipucu bağımsızlık/izin kanıtı değildir. Önceki 24/24 #53318241550 başarılı; iki yeni fixture ve CI bekleniyor. Registry ve playlist değişmez.
+
 ## 2 Ocak 2027 — Kalan katalog tarihlerini tek bounded koşuda tamamla
 - Kullanıcı 18:32 TSİ devam emri verdi. Önceki #53317655387 23/23, 6 tarih (5 son 7 gün, 1 eski), 23 kontrol bekliyordu. #84 salt-okunur tarih metadata bütçesi 30 istek/120s, ortak 300s sınırı, hız/erişim reddinde dur; aday kümesi SHA256 ve 29 tekil yol fixture ile sonuçlar artık doğrulanır. Önceki artifact dosya içeriğine erişilmediğinden yeni koşu kendi tam kümesinin tarihlerine göre raporlanır; önceki 6 ile toplanmaz. MAIN, kaynak ve playlist yazılmaz. CI bekleniyor.
 
