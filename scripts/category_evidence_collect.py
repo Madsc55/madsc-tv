@@ -142,21 +142,65 @@ def collect_reports(folders, sources, output, run_id, head):
     return manifest
 
 
-def verify(output):
-    manifest = json.loads((output / 'kategori_kanit_aktarimi.json').read_text())
-    if set(manifest.get('categories', {})) != set(SPECS) or manifest.get('verified_category_count') != 4:
+def verify(output, *, expected_run_id=None, expected_head=None):
+    manifest_path = output / 'kategori_kanit_aktarimi.json'
+    if not manifest_path.is_file():
+        raise ValueError('Category evidence is unavailable: all four source categories must first pass; acceptance remains blocked')
+    if manifest_path.is_symlink() or any(parent.is_symlink() for parent in manifest_path.parents):
+        raise ValueError('Unsafe category provenance manifest')
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    if not isinstance(manifest, dict):
+        raise ValueError('Category provenance manifest must be an object')
+    categories = manifest.get('categories')
+    if (not isinstance(categories, dict) or set(categories) != set(SPECS)
+            or type(manifest.get('verified_category_count')) is not int
+            or manifest['verified_category_count'] != 4):
         raise ValueError('Category provenance manifest is incomplete')
-    expected = {name for _, specs in SPECS.values() for _, name in specs}
-    expected |= {'kategori_kanitlari/' + category + '/' + target
-                 for category, (_, specs) in SPECS.items() for _, target in specs}
-    expected.add('ana_liste_saglik_kosu_kaniti.json')
-    files = manifest.get('files', [])
-    if {item['path'] for item in files} != expected or len(files) != len(expected):
+    head = manifest.get('source_commit')
+    run_id = manifest.get('run_id')
+    if (not isinstance(head, str) or len(head) != 40
+            or any(ch not in '0123456789abcdef' for ch in head)
+            or type(run_id) not in (str, int) or not str(run_id).isdigit() or int(run_id) < 1
+            or (expected_run_id is not None and str(run_id) != str(expected_run_id))
+            or (expected_head is not None and head != expected_head)):
+        raise ValueError('Category evidence belongs to a different run or commit')
+    if any(manifest.get(flag) is not False for flag in
+           ('overall_run_verified', 'migration_approved', 'ibo_approved')):
+        raise ValueError('Category evidence cannot grant overall, migration or IBO approval')
+    job_ids, artifact_ids = set(), set()
+    for category, (artifact_name, _) in SPECS.items():
+        source = categories[category]
+        if (not isinstance(source, dict) or source.get('job_status') != 'completed'
+                or source.get('job_conclusion') != 'success'
+                or source.get('artifact_name') != artifact_name
+                or source.get('source_commit') != head
+                or type(source.get('job_id')) is not int or source['job_id'] < 1
+                or type(source.get('artifact_id')) is not int or source['artifact_id'] < 1
+                or source['job_id'] in job_ids or source['artifact_id'] in artifact_ids):
+            raise ValueError('Category evidence provenance is invalid: ' + category)
+        job_ids.add(source['job_id'])
+        artifact_ids.add(source['artifact_id'])
+    expected = {}
+    for category, (_, specs) in SPECS.items():
+        for relative, target in specs:
+            expected[target] = (category, 'source_path', relative)
+            expected['kategori_kanitlari/' + category + '/' + target] = (category, 'source_path', relative)
+    expected['ana_liste_saglik_kosu_kaniti.json'] = (
+        'K3', 'derived_from', 'ana_liste_saglik_teknik_sonuc.json')
+    files = manifest.get('files')
+    if (not isinstance(files, list)
+            or any(not isinstance(item, dict) or not isinstance(item.get('path'), str) for item in files)
+            or {item['path'] for item in files} != set(expected) or len(files) != len(expected)):
         raise ValueError('Imported report coverage changed')
     for item in files:
+        category, key, source = expected[item['path']]
+        if item.get('category') != category or item.get(key) != source:
+            raise ValueError('Imported report provenance changed: ' + item['path'])
         path = output / item['path']
-        if path.is_symlink() or digest(path.read_bytes()) != item['sha256']:
-            raise ValueError('Imported evidence changed: ' + item['path'])
+        if (not path.is_file() or path.is_symlink() or any(parent.is_symlink() for parent in path.parents)
+                or not path.resolve().is_relative_to(output.resolve())
+                or digest(path.read_bytes()) != item.get('sha256')):
+            raise ValueError('Imported evidence changed or missing: ' + item['path'])
     return manifest
 
 
@@ -167,7 +211,9 @@ def main():
     args = parser.parse_args()
     output = ROOT / 'madsc_merkezi_denetim'
     if args.verify or args.run_report:
-        verify(output)
+        context = {'expected_run_id': os.environ.get('GITHUB_RUN_ID'),
+                   'expected_head': os.environ.get('GITHUB_SHA')}
+        verify(output, **context)
         if args.run_report:
             if args.run_report in OWNERS:
                 print('Ayni kosunun kategori kaniti korundu: ' + OWNERS[args.run_report])
@@ -176,7 +222,7 @@ def main():
                 if script.parent != Path('scripts') or script.suffix != '.py':
                     raise ValueError('Unexpected central report script')
                 subprocess.run([sys.executable, str(ROOT / script)], cwd=ROOT, check=True)
-                verify(output)
+                verify(output, **context)
         return
     repo, branch, run_id = (os.environ[key] for key in
                             ('GITHUB_REPOSITORY', 'GITHUB_REF_NAME', 'GITHUB_RUN_ID'))

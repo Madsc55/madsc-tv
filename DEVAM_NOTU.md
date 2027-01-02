@@ -1,3 +1,7 @@
+## 2 Ocak 2027 — K5 kanıt aktarımı eksik/eski rapor regresyonu (izole taslak)
+- Birleşik dalın son gerçek #53207411958 koşusunda K1 26 gerçek uygulama kanıtı eksikliğiyle durdu; sonraki kategoriler atlandı. K5 ayrıca `kategori_kanit_aktarimi.json` için FileNotFoundError verdi. Önceki K1 #53207411997 ve bütünleşik hızlı #53207411998 başarılı; asıl 26/92 kabulü açık.
+- Eksik rapor artık açıkça kabul blokajı olarak hata verir; kapı gevşetilmedi. Mevcut koşu/commit, kaynak iş ve artifact kimlikleri, kategori/dosya ilişkilendirmesi, yanlış onay ve bağlantı güvenliği yeniden denetlenir. Eski veya yanlış kanıt kabul edilmez. 11/11 ağsız gerçek kaynak-fixture testi başarılı; iki yeni regresyon eski kodda başarısız. Üretim/medya/playlist değişikliği yok; K1/K5 canlı kabul başarılı denmez. İzole dal, birleşik geliştirme dalına yönelik taslak; MAIN'e aktarılmadı.
+
 ## 2 Ocak 2027 — K1 korunan adların Türkçe Unicode güvenliği
 - #53206617927 hızlı ve #53206617922 K1 CI başarılı (17/17); #53206617996 birleşik kabul 26 canlı kural kanıtı eksikliği nedeniyle kapalı. Regresyon testleri geçti.
 - Gerçek açık yeniden üretildi: FAVORİLER/HEPSİ/ARŞİV, English FAVORITES ve Türkçe güvenlik dosyası yazım çeşitleri iki koruma kontrolünde eşleşmiyordu. Unicode ve Türkçe harf normalizasyonu uygulandı; mevcut izinli rapor yolu korunuyor.
