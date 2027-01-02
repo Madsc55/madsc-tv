@@ -1,3 +1,7 @@
+## 2 Ocak 2027 — K1 26 kural kanıt eşleştirmesi ve belge bütünlüğü
+- Önceki #53287775918 gerçek ağsız K1 CI 18/18 başarılı; gerçek runtime 0/26 ve 0/92. Mevcut kod ve fixture dosyaları okunarak daha önce eşleştirilmemiş 11 kural için kısmi kanıt adayları eklendi (25/26 kısmi, gerçek IBO kullanıcı olumlu karar kaydı kural 8 açık). Eşleştirilen dosyaların varlığı veya test adı, üretim/cihaz kanıtı değildir.
+- Aynı numaralı kural tekrarları set ile gizleniyordu; artık eksik, ek veya çift numara geçersiz. Toplu kabul, 26 satır görünse bile geçersiz kural belgesini reddeder. Ağsız regresyonlar eklendi, gerçek GitHub koşusu bekleniyor. MAIN, workflow, playlist ve 26/92 kabul koşulu korunur.
+
 ## 2 Ocak 2027 — K1 statik güvenlik çıkış kodu regresyonu (#85)
 - Önceki #53275591608 gerçek salt-okunur K1 koşusu 18/18 paket başarılı, protected snapshot temiz; 26 gerçek kural ve 92 davranış kanıtı hâlâ 0/26 ve 0/92.
 - Açık: `acceptance_26_92.py` normal CLI çalıştırmasında tüm unit testler başarılı olsa bile kritik korumasız yazma veya eksik explicit izin tespitinde `static_security_clean=false` üretiyor ancak 0 çıkış kodu veriyordu. Artık normal CLI da statik güvenlik negatif/eksikse 1 döndürür. Gerçek runtime eksikliği tam kabul modunda 2 olarak kalır. Dört ağsız fixture senaryosu, GitHub sonucu bekleniyor. Hiçbir playlist, workflow veya gerçek medya testi değişmedi.

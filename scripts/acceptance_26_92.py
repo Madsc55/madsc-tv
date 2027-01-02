@@ -96,7 +96,8 @@ def execute():
                 "regression_suites_total": len(tests),
                 "static_security_clean": False, "acceptance_complete": False,
                 "security_runtime_verified": 0, "legacy_behavior_verified": 0}
-    if len(rules["rows"]) != 26 or workflows["total"] != 92:
+    if (rules.get("rule_count_valid") is not True or len(rules["rows"]) != 26
+            or workflows["total"] != 92):
         audit_errors.append({"audit": "inventory", "error": "Expected 26 rules and 92 legacy workflows"})
         return {"generated_utc": datetime.now(timezone.utc).isoformat(),
                 "git_sha": os.environ.get("GITHUB_SHA"),
