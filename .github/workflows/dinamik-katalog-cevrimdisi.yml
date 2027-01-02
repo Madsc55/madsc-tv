@@ -71,7 +71,8 @@ jobs:
           freshness = report["file_freshness"]
           assert freshness["source_or_playback_verified"] is False
           assert sum(freshness["statuses"].values()) == freshness["candidate_paths"]
-          assert freshness["attempted"] <= freshness["request_limit"] == 6
+          assert freshness["attempted"] <= freshness["request_limit"] == 30
+          assert len(freshness["candidate_set_sha256"]) == 64
           print(json.dumps({"file_freshness":freshness}, ensure_ascii=False))
           successful_trees = sum(row.get("tree_status") in ("METADATA_READ", "PARTIAL_METADATA") for row in report["candidates"])
           summary = {"registered": inv["registered"], "legacy_selected": inv["legacy_selected"],

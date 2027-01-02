@@ -143,11 +143,32 @@ class DynamicCatalogueTests(unittest.TestCase):
         report={"search_coverage":{"github":{"stopped":False},"gitlab":{"stopped":False}},
                 "candidates":[{"platform":"gitlab","repository":"new/tv","branch":"main",
                                "registry_relation":"UNREGISTERED_REPOSITORY_NOT_VERIFIED",
-                               "catalogue_paths":["tr"+str(i)+".m3u" for i in range(10)]}]}
+                               "catalogue_paths":["tr"+str(i)+".m3u" for i in range(MAX_FILE_HISTORY_REQUESTS+4)]}]}
         out=add_file_freshness(report,lambda url:[{"committed_date":"2099-01-01T00:00:00Z"}],dt.date(2027,1,2))
         self.assertEqual(out["attempted"],MAX_FILE_HISTORY_REQUESTS)
         self.assertEqual(out["statuses"]["DATE_UNAVAILABLE"],MAX_FILE_HISTORY_REQUESTS)
-        self.assertEqual(out["statuses"]["NOT_CHECKED_LIMIT"],10-MAX_FILE_HISTORY_REQUESTS)
+        self.assertEqual(out["statuses"]["NOT_CHECKED_LIMIT"],4)
+
+    def test_file_history_covers_twenty_nine_without_repeating_paths(self):
+        def make_report():
+            return {"search_coverage":{"github":{"stopped":False},"gitlab":{"stopped":False}},
+                    "candidates":[{"platform":"github","repository":"demo/catalogue","branch":"main",
+                                   "registry_relation":"UNREGISTERED_REPOSITORY_NOT_VERIFIED",
+                                   "catalogue_paths":["TR"+str(i)+".m3u" for i in range(29)] + ["TR0.m3u"]}]}
+        calls=[]
+        def fake(url):
+            calls.append(url)
+            return [{"commit":{"committer":{"date":"2027-01-01T10:00:00Z"}}}]
+        out=add_file_freshness(make_report(),fake,dt.date(2027,1,2))
+        self.assertEqual(len(set(calls)),29)
+        self.assertEqual(len(calls),29)
+        self.assertEqual(out["dated_paths"],29)
+        self.assertEqual(out["recent_90_days"],29)
+        self.assertEqual(len(out["candidate_set_sha256"]),64)
+        changed=make_report()
+        changed["candidates"][0]["catalogue_paths"][0]="other.m3u"
+        other=add_file_freshness(changed,fake,dt.date(2027,1,2))
+        self.assertNotEqual(out["candidate_set_sha256"],other["candidate_set_sha256"])
 
     def test_requires_metadata_endpoints(self):
         for url in ("https://example.com/live.m3u8", "https://api.github.com/repos/a/b/contents/list.m3u",

@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — Kalan katalog tarihlerini tek bounded koşuda tamamla
+- Kullanıcı 18:32 TSİ devam emri verdi. Önceki #53317655387 23/23, 6 tarih (5 son 7 gün, 1 eski), 23 kontrol bekliyordu. #84 salt-okunur tarih metadata bütçesi 30 istek/120s, ortak 300s sınırı, hız/erişim reddinde dur; aday kümesi SHA256 ve 29 tekil yol fixture ile sonuçlar artık doğrulanır. Önceki artifact dosya içeriğine erişilmediğinden yeni koşu kendi tam kümesinin tarihlerine göre raporlanır; önceki 6 ile toplanmaz. MAIN, kaynak ve playlist yazılmaz. CI bekleniyor.
+
 ## 2 Ocak 2027 — Katalog dosyası güncelliği, depo güncelliğinden ayrı
 - Kullanıcı 18:27 TSİ güncel/yeni kaynakların doğrulanmasını istedi. #84 salt-okunur list-commits metadata ile en fazla altı aday dosyanın son commit tarihini 7/30/90/90+ gün olarak ayırır. Eski, gelecekteki, hatalı ve denenmemiş tarihler açık; kaynak/oynatma doğrulanmış sayılmaz, playlist/registry yazılmaz. Önceki 19/19 ve 2/2 #53316911773 gerçek başarılı; yeni dört fixture ve CI bekleniyor.
 

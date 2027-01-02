@@ -63,3 +63,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 18:20 TSİ #84: Türkçe alfabe karakter/sade yazım çiftleri ve dosya adı önceliği (33 arama terimi); yayın dili/izin/oynatma kanıtı değildir. CI bekleniyor.
 
 - 2 Ocak 18.27 TSİ #84: katalog dosyası güncelliği ayrı commit-tarih metadata örneklemesi, en fazla altı istek; yeni dosya/izin/oynatma kanıtı değildir. CI bekleniyor.
+
+- 2 Ocak 18.32 TSİ #84: kalan tarih kontrolü kapsamında 30 istek (120s) bounded metadata; aday kümesi özeti, 29 tekil yol testi; ortak 300s, 401/403/429 duruşu korunur. CI bekleniyor.

@@ -7,6 +7,7 @@ addresses. A catalogue candidate is not publisher permission or playback proof.
 import argparse
 import ast
 import datetime as dt
+import hashlib
 import json
 import os
 from functools import partial
@@ -38,8 +39,8 @@ MAX_GITLAB_TREES = 12
 GITLAB_TREE_PAGE_SIZE = 100
 MAX_SCAN_SECONDS = 300
 MAX_CATALOG_FILES_PER_REPO = 20
-MAX_FILE_HISTORY_REQUESTS = 6
-MAX_FILE_HISTORY_SECONDS = 45
+MAX_FILE_HISTORY_REQUESTS = 30
+MAX_FILE_HISTORY_SECONDS = 120
 UA = "MADSC-TV public catalogue metadata discovery"
 DENIED = re.compile(r"(^|[/ _.-])(radio|radyo|sifreli|ucretli|yabanci|abonelik|vod|movies?|adult|xxx|premium|xtream|cccam|iptv-?panel|mac-?portal)([/ _.-]|$)", re.I)
 
@@ -392,12 +393,20 @@ def add_file_freshness(report, fetch=read_json, today=None, clock=time.monotonic
     stopped = {p for p, cov in report["search_coverage"].items() if cov["stopped"]}
     rows = [r for r in report["candidates"] if r.get("registry_relation") == "UNREGISTERED_REPOSITORY_NOT_VERIFIED"]
     queue = []
+    seen_paths = set()
     for row in rows:
         row["catalogue_file_dates"] = []
         for i, path in enumerate(row["catalogue_paths"]):
-            if safe_catalog_path(path):
+            identity = (row["platform"], row["repository"].casefold(), row["branch"], path)
+            if safe_catalog_path(path) and identity not in seen_paths:
+                seen_paths.add(identity)
                 queue.append((i, not turkish_filename_hint(path), not turkish_character_hint(path), row, path))
     queue.sort(key=lambda v: (v[0], v[1], v[2]))
+    # Stable identity of the candidate set, without leaking any stream or file content.
+    identities = sorted((row["platform"], row["repository"].casefold(), row["branch"], path)
+                        for _, _, _, row, path in queue)
+    candidate_set_sha256 = hashlib.sha256(json.dumps(identities, ensure_ascii=False,
+                                                      separators=(",", ":")).encode("utf-8")).hexdigest()
     attempts = 0
     counts = {"RECENT_7_DAYS": 0, "RECENT_30_DAYS": 0, "RECENT_90_DAYS": 0, "OLDER_THAN_90_DAYS": 0,
               "DATE_UNAVAILABLE": 0, "METADATA_ERROR": 0, "NOT_CHECKED_LIMIT": 0,
@@ -447,6 +456,7 @@ def add_file_freshness(report, fetch=read_json, today=None, clock=time.monotonic
         counts[state] += 1
     return {"scope": "public_commit_date_metadata_only", "candidate_paths": len(queue),
             "attempted": attempts, "request_limit": MAX_FILE_HISTORY_REQUESTS, "statuses": counts,
+            "candidate_set_sha256": candidate_set_sha256,
             "dated_paths": sum(counts[k] for k in ("RECENT_7_DAYS", "RECENT_30_DAYS", "RECENT_90_DAYS", "OLDER_THAN_90_DAYS")),
             "recent_90_days": sum(counts[k] for k in ("RECENT_7_DAYS", "RECENT_30_DAYS", "RECENT_90_DAYS")),
             "source_or_playback_verified": False}
