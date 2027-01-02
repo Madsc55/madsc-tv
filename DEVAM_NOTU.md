@@ -1,3 +1,7 @@
+## 2 Ocak 2027 — Bağımsız katalog metadata kabulü (taslak #84)
+- 06:00 TSİ geliştirmesi 11/11 ağsız test ve gerçek GitHub PR CI [#53239035711](https://github.com/Madsc55/madsc-tv/actions/runs/53239035711) başarılı (`fbcdb68447c1f306b813f1952df7d98d6844db5c`).
+- 08:00 TSİ: PR'a ayrı yalnız okunur gerçek depo/dosya-adı metadata kabul işi eklendi. Birleşik keşif workflow dosyası MAIN ile birebir aynı; mevcut canlı iş bu koşuda tetiklenmez. Metadata raporu artifact, korunan dosyada değişiklik yok, gerçek katalog dosya adı kanıtı olmadan kabul geçmez. Yeni koşu bekleniyor; MAIN'e birleşme yapılmadı.
+
 ## 2 Ocak 2027 — Dinamik katalog keşfi (taslak PR #84, MAIN değişmedi)
 - 04:00 TSİ: 156 tanımlı katalog, 14 seçili ve 142 seçilmemiş kaynak ağsız envanterle doğrulandı; 8/8 yerel test ve gerçek GitHub PR koşusu [#53226511990](https://github.com/Madsc55/madsc-tv/actions/runs/53226511990) başarılı (`d4fbac636c71151dd01d5365b9ebcff6e55920d9`).
 - 06:00 TSİ: GitLab kamuya açık depo ağacı dosya adı metadata keşfi, diaspora/Avrupa sorguları, kısmi sonuç/erişim/süre sınır raporu eklendi; 11/11 ağsız birim test başarılı. Yeni commit için GitHub testi bekleniyor. Katalog içeriği/yayın adresi/medya alınmadı; 156 kaynağın canlı taraması veya kanal doğrulaması yapılmadı. Ana liste, yedekler, logo, arşiv ve mevcut zamanlama aynı. Sıradaki iş PR CI, izole metadata raporunun işleyişi ve kabul koşullarının doğrulanması.

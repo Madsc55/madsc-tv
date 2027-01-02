@@ -1,4 +1,4 @@
-name: Türkçe katalog keşfi - çevrimdışı test
+name: Türkçe katalog keşfi - bağımsız kabul
 on:
   pull_request:
     paths:
@@ -6,6 +6,7 @@ on:
       - 'test_dynamic_catalogue_sources.py'
       - 'madsc_akilli_kesif.py'
       - '.github/workflows/dinamik-katalog-cevrimdisi.yml'
+      - '.github/workflows/madsc-birlesik-kesif.yml'
 permissions:
   contents: read
 jobs:
@@ -24,3 +25,55 @@ jobs:
           python-version: '3.12'
       - name: Ağsız katalog testlerini çalıştır
         run: python3 -m unittest -v test_dynamic_catalogue_sources.py
+  metadata:
+    name: Kamuya açık katalog metadata kabulü
+    needs: cevrimdisi
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - name: Depo dosyalarını salt-okunur al
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Python ortamını hazırla
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sadece depo ve katalog dosya adı metadata ara
+        timeout-minutes: 6
+        run: python3 scripts/dynamic_catalogue_sources.py
+      - name: Korunan dosyaları ve gerçek metadata yanıtını doğrula
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("madsc_kesif/dynamic_catalogue_sources.json").read_text(encoding="utf-8"))
+          assert report["scope"] == "public_repository_metadata_only"
+          assert report["playlist_modified"] is False and report["playback_verified"] is False
+          assert report["channel_count"] is None
+          inv = report["configured_inventory"]
+          assert inv["registered"] == inv["legacy_selected"] + inv["registered_not_selected"]
+          assert inv["network_reads"] == 0
+          successful_trees = sum(row.get("tree_status") in ("METADATA_READ", "PARTIAL_METADATA") for row in report["candidates"])
+          summary = {"registered": inv["registered"], "legacy_selected": inv["legacy_selected"],
+                     "search_coverage": report["search_coverage"], "metadata_repositories": report["catalogue_repositories"],
+                     "catalogue_paths": report["catalogue_paths_found"], "successful_trees": successful_trees,
+                     "time_budget_reached": report["time_budget_reached"],
+                     "errors": len(report["errors"]), "media_access": False, "playlist_modified": False}
+          print(json.dumps(summary, ensure_ascii=False))
+          if successful_trees == 0 or report["catalogue_paths_found"] == 0:
+              raise SystemExit("Katalog dosya adı kabulü için gerçek metadata kanıtı yok; rapor saklandı.")
+          PY
+      - name: Metadata kabul raporunu sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dinamik-katalog-metadata-kabul
+          path: madsc_kesif/dynamic_catalogue_sources.json
+          if-no-files-found: error
+          retention-days: 14

@@ -10,4 +10,6 @@ Mevcut birleşik keşif iş akışı ile rapor aşaması aynı dalda hazırlanm�
 Ağsız gerçek denetim: 8/8 test başarılı; 156 kayıt, 156 farklı katalog adresi, 14 seçili, 142 seçilmemiş; ağ isteği 0. [GitHub PR testi #53226511990](https://github.com/Madsc55/madsc-tv/actions/runs/53226511990) başarılı.
 
 2 Ocak 06:00 TSİ: GitLab'ın [kamuya açık depo ağacı API'si](https://docs.gitlab.com/api/repositories/) yalnız dosya adı metadata keşfine eklendi. GitHub/GitLab platform sınırları, süre bütçesi, sayfa kısmi sonuçları, atlanan ve rate-limit nedeniyle durdurulan depo durumları raporlanır. Diaspora ve Avrupa arama terimleri eklendi. Ülke/dil katalog dosya adları dahil edilir, tekil stream manifestleri dahil edilmez. İçerik, yayın adresi veya medya alınmaz. Önceki 8/8 CI başarısı güncel kapsam için tekrar doğrulanmalıdır.
-11/11 çevrimdışı test başarıyla tamamlandı. Yeni GitHub PR CI bekleniyor.
+11/11 çevrimdışı test başarıyla tamamlandı. [GitHub PR CI #53239035711](https://github.com/Madsc55/madsc-tv/actions/runs/53239035711) başarılı.
+
+2 Ocak 08:00 TSİ: Gerçek metadata erişim kabulü için PR'a ayrı salt-okunur iş eklendi; ağsız testten sonra yalnız kamuya açık depo arama/dosya adı API'leri çağrılır. Hiçbir M3U dosya içeriği, manifest, yayın/medya isteği, erişim anahtarı veya playlist yazma yok. En az bir gerçek dosya adı metadata kanıtı yoksa kabul başarısız; rapor GitHub artifact olarak saklanır. Birleşik canlı keşif workflow dosyası MAIN sürümüne birebir geri alındı; kabul bu mevcut işi tetiklemez veya geciktirmez. Yeni gerçek kabul sonucu bekleniyor.
