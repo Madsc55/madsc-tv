@@ -58,6 +58,7 @@ jobs:
           assert report["scope"] == "public_repository_metadata_only"
           assert report["playlist_modified"] is False and report["playback_verified"] is False
           assert report["channel_count"] is None
+          assert 0 <= report["turkish_character_filename_hint_count"] <= report["turkish_filename_hint_count"] <= report["catalogue_paths_found"]
           inv = report["configured_inventory"]
           assert inv["registered"] == inv["legacy_selected"] + inv["registered_not_selected"]
           assert inv["network_reads"] == 0
@@ -70,7 +71,7 @@ jobs:
           successful_trees = sum(row.get("tree_status") in ("METADATA_READ", "PARTIAL_METADATA") for row in report["candidates"])
           summary = {"registered": inv["registered"], "legacy_selected": inv["legacy_selected"],
                      "search_coverage": report["search_coverage"], "metadata_repositories": report["catalogue_repositories"],
-                     "catalogue_paths": report["catalogue_paths_found"], "turkish_filename_hints": report["turkish_filename_hint_count"], "successful_trees": successful_trees,
+                     "catalogue_paths": report["catalogue_paths_found"], "turkish_filename_hints": report["turkish_filename_hint_count"], "turkish_character_hints": report["turkish_character_filename_hint_count"], "successful_trees": successful_trees,
                      "time_budget_reached": report["time_budget_reached"],
                      "errors": len(report["errors"]), "http_statuses": [e.get("http_status") for e in report["errors"]],
                      "tree_http_statuses": [r.get("tree_http_status") for r in report["candidates"] if r.get("tree_http_status")],

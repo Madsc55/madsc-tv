@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — Türkçe alfabe ve karakterli/karaktersiz katalog adları
+- Kullanıcı 18:20 TSİ Türkçe alfabe ve karakterleri özellikle istedi. #84 arama terimleri 20→33; Türkçe/sade yazım çiftleri, birleşik ad ipuçları ve gerçek Türkçe karakter içeren uygun adlara sıralama önceliği. Şifreli/ücretli/yabancı/radyo adları normalize edilerek reddedilir. Ağ bütçeleri değişmedi; önceki 17/17 #53314172657 sonucu başarılı, yeni iki fixture ve CI bekleniyor. Registry ve playlist değişmez.
+
 ## 2 Ocak 2027 — 306 kaynak hedefi ve proje ailesi ayrımı
 - Taslak #84, mevcut adres kaydı/URL tabanlı depo ailesi ipucu, bilinen proje/fork/kayıtsız aday sınıflaması; yeni içerik veya izin doğrulaması yok, kaynak sayısı ve playlist değişmedi. İki yeni fixture, gerçek CI bekleniyor. Önceki 15/15 koşu #53305824155 başarı kayıtlı.
 

@@ -59,3 +59,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 16:44: 20 terimli kaynak keşfi, günlük istek sınırları korunarak döngüsel tam sorgu kapsamı ve Türkçe dosya adı önceliği. Taslak #84; yeni gerçek metadata kabulü bekleniyor.
 
 - 2 Ocak 18:00 TSİ #84 taslak: 306 katalog hedefi için kayıt sayısı/depo ailesi ipucunu ayıran salt-okunur büyüme raporu. Bilinen proje/fork/kayıtsız metadata adayları ayrı; bağımsızlık ve yayın doğrulaması yok, registry yazmaz. CI bekleniyor.
+
+- 2 Ocak 18:20 TSİ #84: Türkçe alfabe karakter/sade yazım çiftleri ve dosya adı önceliği (33 arama terimi); yayın dili/izin/oynatma kanıtı değildir. CI bekleniyor.

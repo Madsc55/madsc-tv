@@ -26,6 +26,9 @@ QUERIES = (
     "türkiye iptv m3u8", "türk iptv", "türkçe m3u8",
     "turkish iptv m3u", "turkish live tv m3u8", "türk kanalları",
     "türk tv isveç", "türkiye tv kanalları",
+    "iptv türkiye", "iptv turkce", "m3u turk", "turk tv almanya", "turkce tv kktc",
+    "turk tv avrupa", "turkiye iptv m3u", "turkiye iptv m3u8", "turk iptv",
+    "turkce m3u8", "turk kanallari", "turk tv isvec", "turkiye tv kanallari",
 )
 MAX_REPOS_PER_QUERY = 20
 MAX_GITHUB_TREES = 12
@@ -36,7 +39,7 @@ GITLAB_TREE_PAGE_SIZE = 100
 MAX_SCAN_SECONDS = 300
 MAX_CATALOG_FILES_PER_REPO = 20
 UA = "MADSC-TV public catalogue metadata discovery"
-DENIED = re.compile(r"(^|[/ _.-])(radio|radyo|vod|movies?|adult|xxx|premium|xtream|cccam|iptv-?panel|mac-?portal)([/ _.-]|$)", re.I)
+DENIED = re.compile(r"(^|[/ _.-])(radio|radyo|sifreli|ucretli|yabanci|abonelik|vod|movies?|adult|xxx|premium|xtream|cccam|iptv-?panel|mac-?portal)([/ _.-]|$)", re.I)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -73,12 +76,18 @@ def read_json(url, github_token=None):
         return json.loads(raw)
 
 
+def turkish_fold(text):
+    """Match Turkish letter variants without losing original catalogue names."""
+    normalized = unicodedata.normalize("NFKD", text.casefold().replace("ı", "i"))
+    return "".join(c for c in normalized if not unicodedata.combining(c))
+
+
 def safe_catalog_path(path):
     path = str(path)
     lower = path.lower()
     if not lower.endswith((".m3u", ".m3u8")):
         return False
-    if path.startswith("/") or ".." in path.split("/") or DENIED.search(path):
+    if path.startswith("/") or ".." in path.split("/") or DENIED.search(turkish_fold(path)):
         return False
     # Individual generated stream manifests are not catalogues.
     if lower.startswith("segments/"):
@@ -98,9 +107,13 @@ def query_plan(today, budget):
 
 def turkish_filename_hint(path):
     """A name hint only: it does not prove catalogue content, language or authorization."""
-    text = unicodedata.normalize("NFKD", path.casefold().replace("ı", "i"))
-    text = "".join(c for c in text if not unicodedata.combining(c))
-    return bool(re.search(r"(^|[^a-z0-9])(tr|tur|turk|turkiye|turkce|turkish|turkey|kktc|turkkanallari)([^a-z0-9]|$)", text))
+    text = turkish_fold(path)
+    return bool(re.search(r"(^|[^a-z0-9])(tr|tur|turk|turkiye|turkce|turkish|turkey|kktc|turkkanallari|turkcekanallar(?:i)?|turktv|turkiyetv|turkiptv|turkiyeiptv|turkceiptv)([^a-z0-9]|$)", text))
+
+
+def turkish_character_hint(path):
+    """Accent preference is limited to already recognized Turkish name hints."""
+    return turkish_filename_hint(path) and bool(re.search(r"[çğıİöşüÇĞÖŞÜ]", unicodedata.normalize("NFC", path)))
 
 
 def collect(fetch=read_json, today=None, clock=time.monotonic):
@@ -152,7 +165,7 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
                         continue
                     if platform == "github" and len(name.split("/")) != 2:
                         continue
-                    if any(part in (".", "..") for part in name.split("/")) or DENIED.search(name):
+                    if any(part in (".", "..") for part in name.split("/")) or DENIED.search(turkish_fold(name)):
                         continue
                     stamp = item.get("pushed_at") if platform == "github" else item.get("last_activity_at")
                     if not isinstance(stamp, str) or stamp[:10] < since:
@@ -162,7 +175,7 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
                         repos[key] = {"platform": platform, "repository": name, "updated": stamp,
                                       "branch": item.get("default_branch", "main"),
                                       "repository_page": ("https://github.com/" if platform == "github" else "https://gitlab.com/") + name,
-                                      "query_matches": [], "catalogue_paths": [], "turkish_filename_hints": [],
+                                      "query_matches": [], "catalogue_paths": [], "turkish_filename_hints": [], "turkish_character_hints": [],
                                       "fork_or_mirror_hint": (item.get("fork") is True or bool(item.get("forked_from_project")) or bool(item.get("mirror_url"))),
                                       "status": "SOURCE_CANDIDATE_NOT_VERIFIED"}
                     if query not in repos[key]["query_matches"]:
@@ -204,8 +217,9 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
                 paths = {e["path"] for e in entries if isinstance(e, dict)
                          and e.get("type") == "blob" and isinstance(e.get("path"), str)
                          and safe_catalog_path(e["path"])}
-                row["catalogue_paths"] = sorted(paths, key=lambda p: (not turkish_filename_hint(p), p.casefold(), p))[:MAX_CATALOG_FILES_PER_REPO]
+                row["catalogue_paths"] = sorted(paths, key=lambda p: (not turkish_filename_hint(p), not turkish_character_hint(p), turkish_fold(p), p))[:MAX_CATALOG_FILES_PER_REPO]
                 row["turkish_filename_hints"] = [p for p in row["catalogue_paths"] if turkish_filename_hint(p)]
+                row["turkish_character_hints"] = [p for p in row["catalogue_paths"] if turkish_character_hint(p)]
                 # A maximum-sized GitLab page may have more entries. Never call that exhaustive.
                 row["tree_truncated"] = (bool(data.get("truncated")) if platform == "github"
                                          else len(entries) >= GITLAB_TREE_PAGE_SIZE)
@@ -222,6 +236,7 @@ def collect(fetch=read_json, today=None, clock=time.monotonic):
             "catalogue_repositories": len(rows),
             "catalogue_paths_found": sum(len(x["catalogue_paths"]) for x in rows),
             "turkish_filename_hint_count": sum(len(x["turkish_filename_hints"]) for x in rows),
+             "turkish_character_filename_hint_count": sum(len(x["turkish_character_hints"]) for x in rows),
             "search_coverage": {p: {"planned": len(plans[p]), "available_queries": len(QUERIES),
                                      "selected_queries": list(plans[p]), "attempted": search_attempts[p],
                                      "responses_read": search_successes[p], "trees_attempted": tree_attempts[p],

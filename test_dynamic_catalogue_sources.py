@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch, MagicMock
 import urllib.error
-from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary
+from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary, turkish_fold, turkish_character_hint
 
 
 class DynamicCatalogueTests(unittest.TestCase):
@@ -16,7 +16,7 @@ class DynamicCatalogueTests(unittest.TestCase):
 
     def test_rotating_terms_cover_all_queries_without_more_requests(self):
         day = dt.date(2027, 1, 2)
-        self.assertEqual(len(QUERIES), 20)
+        self.assertEqual(len(QUERIES), 33)
         self.assertEqual(len(set(QUERIES)), len(QUERIES))
         for budget in (MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES):
             seen = set()
@@ -29,6 +29,24 @@ class DynamicCatalogueTests(unittest.TestCase):
                 seen.update(plan)
             self.assertEqual(seen, set(QUERIES))
 
+    def test_turkish_alphabet_variants_and_scope_filters(self):
+        self.assertEqual(turkish_fold("ÇĞIİÖŞÜ çğıiöşü"), "cgiiosu cgiiosu")
+        for path in ("TÜRKÇEKANALLAR.m3u", "TürkiyeTV.m3u8", "TürkİPTV.m3u", "TurkceIPTV.m3u", "Tu\u0308rkc\u0327e.m3u"):
+            self.assertTrue(turkish_filename_hint(path), path)
+        self.assertTrue(turkish_character_hint("TÜRKÇEKANALLAR.m3u"))
+        self.assertFalse(turkish_character_hint("TurkceIPTV.m3u"))
+        self.assertFalse(turkish_character_hint("Österreich.m3u"))
+        for path in ("Türkçe/RADYO.m3u", "Türkçe/ŞİFRELİ.m3u", "Türkçe/Ücretli.m3u", "Türkçe/Yabancı.m3u"):
+            self.assertFalse(safe_catalog_path(path), path)
+        self.assertTrue(safe_catalog_path("Türkçe/Şifresiz.m3u"))
+
+    def test_turkish_accent_and_plain_queries_both_present(self):
+        for accented, plain in (("türkiye iptv m3u","turkiye iptv m3u"), ("türk kanalları","turk kanallari"),
+                                ("türkçe m3u8","turkce m3u8"), ("iptv türkiye","iptv turkiye")):
+            self.assertIn(accented, QUERIES)
+            self.assertIn(plain, QUERIES)
+            self.assertEqual(turkish_fold(accented), plain)
+
     def test_turkish_filename_hint_is_prioritized_not_approved(self):
         for path in ("TR.m3u", "Dünya/Türkçe.m3u8", "Türkiye IPTV.m3u", "TurkKanallari.m3u", "KKTc.m3u"):
             self.assertTrue(turkish_filename_hint(path))
@@ -36,7 +54,7 @@ class DynamicCatalogueTests(unittest.TestCase):
         def fake(url):
             if "/git/trees/" in url:
                 return {"tree": [{"type":"blob", "path":f"a{i:02}.m3u"} for i in range(25)]
-                        + [{"type":"blob", "path":"z/Türkçe.m3u"}]}
+                        + [{"type":"blob", "path":"z/Türkçe.m3u"}, {"type":"blob", "path":"a/Turkce.m3u"}]}
             if "github.com" in url:
                 return {"items":[{"full_name":"demo/public", "private":False,
                                   "pushed_at":"2027-01-01", "default_branch":"main"}]}
@@ -44,7 +62,8 @@ class DynamicCatalogueTests(unittest.TestCase):
         r = collect(fake, dt.date(2027,1,2))
         row = r["candidates"][0]
         self.assertEqual(row["catalogue_paths"][0], "z/Türkçe.m3u")
-        self.assertEqual(r["turkish_filename_hint_count"], 1)
+        self.assertEqual(r["turkish_filename_hint_count"], 2)
+        self.assertEqual(r["turkish_character_filename_hint_count"], 1)
         self.assertEqual(row["status"], "SOURCE_CANDIDATE_NOT_VERIFIED")
         self.assertIsNone(r["channel_count"])
 
