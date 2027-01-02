@@ -109,3 +109,5 @@ Bu envanter **tekrar önleme kayıt kapısıdır**, tek başına tüm gelecektek
 - 2 Ocak 2027: IBO inceleme kuyruğunda isim + URL özeti + kanal kimliği bazlı tekrar ayrımı; tarihsel IBO olumlu isim kararı ayrı kısmi kanıt olarak denetlenir. Gerçek cihaz/üretim doğrulaması değildir. Yeni ağsız K1 testi bekleniyor.
 
 - 2 Ocak 2027: K5 aktarım manifesti ön kontrolü, birebir yeniden yazmama ve 92 eşdeğerlik envanteri/geçersiz kanıt regresyonu. K1 çevrimdışı kabulüne dahil; gerçek GitHub sonucu bekleniyor, üretimde onay verilmedi.
+
+- 2 Ocak 20:02 TSİ: aday logo hazırlama ve mevcut metadata birleştirme kodları yalnız URL özetiyle kayıt eşliyor, aynı URL'deki farklı istasyon/ID için yanlış logo kanıtı taşıyabiliyordu. Özet+kanal adı+ID ve kaynak logo adresi eşleşmesi; eksik veya çelişkili kanıt ayrıca inceleme, hiçbir otomatik onay yok. Dört ağsız regresyon, mevcut K1 kabul paketine eklendi. EPG pilot kapsamı değişmedi, canlı workflow başlatılmadı; MAIN/playlist/arşiv aynen. GitHub CI bekleniyor.

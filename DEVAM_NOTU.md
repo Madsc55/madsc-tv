@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — Aday logo kimliği yanlış eşleştirmesini gider
+- 2 Ocak 20:02 TSİ: aday logo hazırlama ve mevcut metadata birleştirme kodları yalnız URL özetiyle kayıt eşliyor, aynı URL'deki farklı istasyon/ID için yanlış logo kanıtı taşıyabiliyordu. Özet+kanal adı+ID ve kaynak logo adresi eşleşmesi; eksik veya çelişkili kanıt ayrıca inceleme, hiçbir otomatik onay yok. Dört ağsız regresyon, mevcut K1 kabul paketine eklendi. EPG pilot kapsamı değişmedi, canlı workflow başlatılmadı; MAIN/playlist/arşiv aynen. GitHub CI bekleniyor.
+
 ## 2 Ocak 2027 — K5 rapor dosyası ve 92 kayıt bütünlüğü
 - Önceki gerçek K1 #53300580715: 19/19 paket, 26/26 kısmi kanıt, 0/26 gerçek runtime ve 0/92 eşdeğerlik. K5 rapor aktarımında manifest dosyası ön kontrolden geçmeden yazılıyordu; symlink, eski manifest ve klasör çakışması artık tüm rapor yazımlarından önce reddedilir. Birebir tekrar dosya yazmaz; yeni dosyalar exclusive oluşturulur. Ağsız regresyonlar eklendi.
 - 92 davranış kanıtı kapısı geçersiz envanterde kısmi PASS sayabiliyor ve açık null kaydı eksik sayıyordu. Geçersiz/tekrar/boş/yol içeren veya eksik envanter hiçbir adayı kabul etmez; açık null reddedilir. K5 davranış kapısı testleri mevcut K1 çevrimdışı kabulüne eklendi. MAIN playlist, arşiv ve workflow değişmez; gerçek K5 kabulü halen açık. Yeni GitHub CI bekleniyor.
