@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch, MagicMock
 import urllib.error
-from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary, turkish_fold, turkish_character_hint, metadata_date, add_file_freshness, MAX_FILE_HISTORY_REQUESTS, declared_upstream_hints, catalogue_blob_identity, catalogue_content_summary, reviewed_project_hints
+from scripts.dynamic_catalogue_sources import collect, configured_inventory, read_json, safe_catalog_path, QUERIES, MAX_SCAN_SECONDS, MAX_GITHUB_SEARCHES, MAX_GITLAB_SEARCHES, query_plan, turkish_filename_hint, catalogue_project_hint, source_growth_summary, turkish_fold, turkish_character_hint, metadata_date, add_file_freshness, MAX_FILE_HISTORY_REQUESTS, declared_upstream_hints, catalogue_blob_identity, catalogue_content_summary, reviewed_project_hints, catalogue_path_growth
 
 
 class DynamicCatalogueTests(unittest.TestCase):
@@ -250,6 +250,18 @@ class DynamicCatalogueTests(unittest.TestCase):
             p.write_text(json.dumps(data),encoding="utf-8")
             with self.assertRaises(ValueError):
                 reviewed_project_hints(p)
+
+    def test_candidate_path_growth_separates_unreviewed_path_from_new_source(self):
+        index={"projects":{"github:owner/turk"},"paths":{("github:owner/turk","old.m3u")}}
+        report={"candidates":[{"platform":"github","repository":"Owner/Turk","catalogue_paths":["old.m3u","new.m3u"]},
+                              {"platform":"gitlab","repository":"Owner/Turk","catalogue_paths":["old.m3u"]}]}
+        growth=catalogue_path_growth(report,index)
+        self.assertEqual(growth["new_candidate_paths"],2)
+        self.assertEqual(growth["new_paths_in_reviewed_repositories"],1)
+        self.assertEqual(growth["current_unique_candidate_paths"],3)
+        self.assertEqual(growth["cumulative_candidate_paths"],3)
+        self.assertEqual(growth["verified_new_sources"],0)
+        self.assertFalse(growth["registry_modified"])
 
     def test_explicit_query_batch_checks_other_terms_without_raising_budget(self):
         day=dt.date(2027,1,2)

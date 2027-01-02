@@ -46,7 +46,7 @@ jobs:
         timeout-minutes: 6
         env:
           MADSC_METADATA_GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/dynamic_catalogue_sources.py --query-batch 4
+        run: python3 scripts/dynamic_catalogue_sources.py --query-batch 5
       - name: Korunan dosyaları ve gerçek metadata yanıtını doğrula
         shell: bash
         run: |
@@ -57,10 +57,17 @@ jobs:
           from pathlib import Path
           report = json.loads(Path("madsc_kesif/dynamic_catalogue_sources.json").read_text(encoding="utf-8"))
           assert report["scope"] == "public_repository_metadata_only"
-          assert report["query_batch"] == 4
+          assert report["query_batch"] == 5
           reviewed = report["reviewed_project_priority"]
           ledger = json.loads(Path("raporlar/KATALOG_ADAY_KOKEN_INCELEMESI_20270102.json").read_text(encoding="utf-8"))
           assert reviewed["ledger_repository_count"] == ledger["reviewed_repository_count"]
+          path_growth = report["catalogue_path_growth"]
+          assert path_growth["previously_reviewed_paths"] == ledger["reviewed_file_paths"]
+          assert path_growth["current_unique_candidate_paths"] == report["catalogue_paths_found"]
+          assert path_growth["new_candidate_paths"] + path_growth["previously_reviewed_in_current"] == path_growth["current_unique_candidate_paths"]
+          assert path_growth["cumulative_candidate_paths"] == path_growth["previously_reviewed_paths"] + path_growth["new_candidate_paths"]
+          assert path_growth["verified_new_sources"] == 0 and path_growth["registry_modified"] is False
+          print(json.dumps({"catalogue_path_growth":path_growth}, ensure_ascii=False))
           assert reviewed["reviewed_repository_candidates"] + reviewed["unreviewed_repository_candidates"] == report["catalogue_repositories"]
           assert reviewed["source_or_playback_verified"] is False
           print(json.dumps({"reviewed_project_priority":reviewed}, ensure_ascii=False))

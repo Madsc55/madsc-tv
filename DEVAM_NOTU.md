@@ -1,3 +1,6 @@
+## 2 Ocak 2027 — Katalog aday farkı otomatik rapor
+- 2 Ocak 20:17 TSİ: 66 aday / 27 repo ledger'ına altı yeni repo ve 10 yol önceki kanıtlarla eklendi. Önceki kesin metadata yolu ile yeni yol karşılaştırması artık otomatik raporlanır; aynı repo içindeki farklı dosya yolu yeni aday olabilir, gerçek onaylanmış katalog değildir. Bir ağsız regresyon, sorgu grubu5; mevcut istek/süre sınırı, MAIN/playlist/medya değişmez.
+
 ## 2 Ocak 2027 — İnceleme ledgerı 56 aday
 - 2 Ocak 20:08 TSİ: kullanıcı devam. Önceki gerçek #53329079868 sonucundaki iki repo/yedi yolu inceleme ledger'ına eklendi (21 repo, 56 yol); 3 Türkçe adlı adayın köken kanıtı yok, 4 dil/kategori belirsiz. Bu ledger'da aynı platform/depo/dosya yolu iki kez sayılmaz; geçersiz yol reddedilir, bir ağsız regresyon. Sorgu grubu4, aynı istek ve zaman sınırı; registry/MAIN/playlist değişmez ve medya alınmaz. Gerçek CI bekleniyor.
 

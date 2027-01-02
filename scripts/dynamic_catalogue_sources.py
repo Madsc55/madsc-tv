@@ -220,7 +220,7 @@ def catalogue_content_summary(rows):
             "source_or_playback_verified": False}
 
 
-def reviewed_project_hints(path):
+def reviewed_catalogue_index(path):
     """Read the explicit prior provenance-review ledger, not candidate contents."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(data, dict) or data.get("scope") != "catalogue_path_and_public_repository_readme_metadata_only":
@@ -247,7 +247,28 @@ def reviewed_project_hints(path):
         reviewed.add(identity)
     if data.get("reviewed_file_paths") != len(rows) or data.get("reviewed_repository_count") != len(reviewed):
         raise ValueError("Reviewed catalogue ledger count mismatch")
-    return reviewed
+    return {"projects": reviewed, "paths": reviewed_paths}
+
+
+def reviewed_project_hints(path):
+    return reviewed_catalogue_index(path)["projects"]
+
+
+def catalogue_path_growth(report, reviewed_index):
+    """Count exact candidate file paths against the prior review ledger.
+
+    Newly found path is not a newly approved catalogue or different content.
+    A new path inside an already reviewed repository remains new.
+    """
+    prior = reviewed_index["paths"]
+    current = {(row["platform"] + ":" + row["repository"].casefold(), path)
+               for row in report["candidates"] for path in row["catalogue_paths"]}
+    new = current - prior
+    return {"previously_reviewed_paths": len(prior), "current_unique_candidate_paths": len(current),
+            "previously_reviewed_in_current": len(current & prior),
+            "new_candidate_paths": len(new), "cumulative_candidate_paths": len(prior | current),
+            "new_paths_in_reviewed_repositories": sum(repo in reviewed_index["projects"] for repo, _ in new),
+            "verified_new_sources":0, "registry_modified":False}
 
 
 def collect(fetch=read_json, today=None, clock=time.monotonic, registered_projects=None, query_batch=0,
@@ -612,10 +633,11 @@ def main():
     fetch = partial(read_json, github_token=token or None)
     inventory = configured_inventory(Path(__file__).resolve().parents[1] / "madsc_akilli_kesif.py")
     known_projects = {row["project_hint"] for row in inventory["sources"] if row["project_hint"]}
-    reviewed = reviewed_project_hints(Path(__file__).resolve().parents[1]
-                                      / "raporlar/KATALOG_ADAY_KOKEN_INCELEMESI_20270102.json")
+    reviewed = reviewed_catalogue_index(Path(__file__).resolve().parents[1]
+                                       / "raporlar/KATALOG_ADAY_KOKEN_INCELEMESI_20270102.json")
     report = collect(fetch=fetch, registered_projects=known_projects, query_batch=args.query_batch,
-                     reviewed_projects=reviewed)
+                     reviewed_projects=reviewed["projects"])
+    report["catalogue_path_growth"] = catalogue_path_growth(report, reviewed)
     report["github_authentication"] = "ACTIONS_READ_ONLY" if token else "PUBLIC_UNAUTHENTICATED"
     report["configured_inventory"] = inventory
     report["source_growth"] = source_growth_summary(report, report["configured_inventory"])

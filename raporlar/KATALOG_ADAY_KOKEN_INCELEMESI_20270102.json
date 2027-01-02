@@ -1,19 +1,19 @@
 {
-  "checked_at": "2027-01-02T17:07:00Z",
+  "checked_at": "2027-01-02T17:17:00Z",
   "scope": "catalogue_path_and_public_repository_readme_metadata_only",
   "target": 306,
   "registered": 156,
   "verified_new_catalogues": 0,
-  "reviewed_repository_count": 21,
-  "reviewed_file_paths": 56,
+  "reviewed_repository_count": 27,
+  "reviewed_file_paths": 66,
   "status_counts": {
     "ESKİ": 1,
-    "KARIŞIK_KAPSAM": 3,
+    "KARIŞIK_KAPSAM": 5,
     "MEVCUT_TÜREV": 33,
-    "KANIT_EKSİK": 11,
+    "KANIT_EKSİK": 18,
     "ERİŞİM_ANAHTARI": 3,
     "RADYO": 1,
-    "DİL_KAPSAMI_BELİRSİZ": 4
+    "DİL_KAPSAMI_BELİRSİZ": 5
   },
   "registry_modified": false,
   "playlist_modified": false,
@@ -23,7 +23,8 @@
     53319713400,
     53320805927,
     53324407171,
-    53329079868
+    53329079868,
+    53329589957
   ],
   "rows": [
     {
@@ -487,6 +488,106 @@
       "platform": "github",
       "blob_identity": "git-sha1:ddad0f0849fba2524a560a9f0efac991344546e8",
       "last_commit_age_days": 49
+    },
+    {
+      "repo": "merihfiliz/m3u-tv-list",
+      "path": "tr-tv.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README TV/Kick/Twitch karma kaynak beyanı; ayrı dosyanın yayıncı kanıtı yok.",
+      "readme_sha": "d7033ba23260f48f16ed074ba34963ac8a5bbb41",
+      "platform": "github",
+      "blob_identity": "git-sha1:156c3116fa770589dd19de3b9da8625fbbbc1eca",
+      "last_commit_age_days": 0
+    },
+    {
+      "repo": "merihfiliz/m3u-tv-list",
+      "path": "kick.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "Kick kişisel yayıncı listesi; lineer TV kapsamı değil.",
+      "readme_sha": "d7033ba23260f48f16ed074ba34963ac8a5bbb41",
+      "platform": "github",
+      "blob_identity": "git-sha1:fc433fedd1f32b531427c69f4bf2fb8cea2d00d5",
+      "last_commit_age_days": 0
+    },
+    {
+      "repo": "merihfiliz/m3u-tv-list",
+      "path": "tv-kanallar.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README TV/Kick/Twitch karma kaynak beyanı; ayrı dosyanın yayıncı kanıtı yok.",
+      "readme_sha": "d7033ba23260f48f16ed074ba34963ac8a5bbb41",
+      "platform": "github",
+      "blob_identity": "git-sha1:0f53edf4bc5150b2640551e0726d0dc5a4dd2641",
+      "last_commit_age_days": 18
+    },
+    {
+      "repo": "mrmetinn-cmyk/turk-iptv",
+      "path": "turk.m3u8",
+      "status": "KANIT_EKSİK",
+      "why": "Yayıncı/harici oynatma köken kanıtı yok.",
+      "readme_sha": "ac807d9ac48600f36ae5c7851f63f105a602cb03",
+      "platform": "github",
+      "blob_identity": "git-sha1:92adb5a36fc3cf8ee7da67237b4157e8b67483cd",
+      "last_commit_age_days": 0
+    },
+    {
+      "repo": "ardo47/turk-iptv",
+      "path": "benim-listem.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README yok; köken kanıtı bulunamadı.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:4eed1ab3721cd4225b17101c6cc6a93f3e643ce8",
+      "last_commit_age_days": 0
+    },
+    {
+      "repo": "ardo47/turk-iptv",
+      "path": "kurdi.m3u",
+      "status": "DİL_KAPSAMI_BELİRSİZ",
+      "why": "Kürtçe dosya adı ipucu, Türkçe yayın kapsamı doğrulanmadı; README yok.",
+      "readme_sha": null,
+      "platform": "github",
+      "blob_identity": "git-sha1:f464118d2aabeffef5805d78d485d23253f40872",
+      "last_commit_age_days": 13
+    },
+    {
+      "repo": "lensphotostudio/turk-iptv",
+      "path": "filmler.m3u",
+      "status": "KARIŞIK_KAPSAM",
+      "why": "Film dosyası, lineer Türk TV kanalı olduğuna ilişkin kanıt yok.",
+      "readme_sha": "98b1c682c39210ffd81ecc335ea13839827c40e5",
+      "platform": "github",
+      "blob_identity": "git-sha1:2ede031cd2823760a697928565200c2d38003907",
+      "last_commit_age_days": 78
+    },
+    {
+      "repo": "lensphotostudio/turk-iptv",
+      "path": "kanallar.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "Yayıncı/harici oynatma köken kanıtı yok.",
+      "readme_sha": "98b1c682c39210ffd81ecc335ea13839827c40e5",
+      "platform": "github",
+      "blob_identity": "git-sha1:5a150d44b8117aaa100e583b1686535b267495c5",
+      "last_commit_age_days": 78
+    },
+    {
+      "repo": "LaurenceBarness/turkce-iptv-listesi-2",
+      "path": "242319.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README teknik liste derlemesi, yayın hakları yayıncılarda; ayrı harici kullanım izni yok.",
+      "readme_sha": "762cbc8e17c30e739907148f9f2d3870c5a8f0c2",
+      "platform": "github",
+      "blob_identity": "git-sha1:30d7350b17300c2d410e067d0da19c73a0e20604",
+      "last_commit_age_days": 23
+    },
+    {
+      "repo": "LaurenceBarness/turkce-iptv-listesi",
+      "path": "001.m3u",
+      "status": "KANIT_EKSİK",
+      "why": "README teknik liste derlemesi, yayın hakları yayıncılarda; ayrı harici kullanım izni yok.",
+      "readme_sha": "1a80b08144c425a51ea16fcae0bd2c895aa5d7d2",
+      "platform": "github",
+      "blob_identity": "git-sha1:c65ebd9dd01dd9f128ca7907f68d55cf1bc2598b",
+      "last_commit_age_days": 23
     }
   ],
   "web_directory_reviews": [
